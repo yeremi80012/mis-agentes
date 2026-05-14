@@ -1,0 +1,13 @@
+{
+  "name": "el-arepero-growth-agent",
+  "version": "1.0.0",
+  "description": "El Arepero Growth Agent — Local server powered by Claude Opus 4.6",
+  "main": "el_arepero_server.js",
+  "scripts": {
+    "start": "node el_arepero_server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.3",
+    "express": "^4.19.2"
+  }
+}

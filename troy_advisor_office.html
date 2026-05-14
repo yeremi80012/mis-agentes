@@ -1,0 +1,3111 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Troy's Advisory Office 2.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #06060d;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* FUTURISTIC SCANLINE OVERLAY */
+    body::after {
+      content: " ";
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+      z-index: 999;
+      background-size: 100% 3px, 3px 100%;
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    @keyframes pulse-glow {
+      0% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+      100% { opacity: 0.4; transform: scale(1); }
+    }
+
+    #gc {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #c3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    #hud-tl {
+      position: absolute;
+      top: 20px;
+      left: 25px;
+      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.9);
+    }
+
+    #hud-tl .t {
+      color: #f5d44e;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 4px;
+    }
+
+    #hud-tl .s {
+      color: #ccc;
+      font-size: 11px;
+      margin-top: 6px;
+      letter-spacing: 1.5px;
+      font-weight: bold;
+    }
+
+    #minimap {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      width: 140px;
+      height: 140px;
+      background: rgba(6, 6, 13, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    #ph {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      padding: 12px 28px;
+      border-radius: 30px;
+      border: 1px solid;
+      display: none;
+      pointer-events: none;
+      letter-spacing: 1px;
+      font-weight: bold;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      text-transform: uppercase;
+      transition: 0.3s;
+    }
+
+    #ctrl {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 10, 20, 0.8);
+      color: #888;
+      font-size: 12px;
+      padding: 10px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    /* TOP BUTTONS */
+    #top-btns {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: min(980px, calc(100vw - 360px));
+      pointer-events: all;
+    }
+
+    .top-btn {
+      font-size: 12px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 1px solid;
+      cursor: pointer;
+      letter-spacing: 1px;
+      font-family: inherit;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .top-btn:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.2);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    /* PANELS */
+    .overlay-panel {
+      position: absolute;
+      top: 5%;
+      left: 15%;
+      right: 15%;
+      bottom: 5%;
+      background: rgba(12, 12, 22, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(25px);
+      display: none;
+      flex-direction: column;
+      pointer-events: all;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 25px 35px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .panel-close {
+      color: #888;
+      font-size: 24px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: 0.3s;
+    }
+
+    .panel-close:hover {
+      color: #fff;
+      transform: rotate(90deg) scale(1.2);
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 30px 35px;
+    }
+
+    .panel-body::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .panel-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+
+    /* CHAT */
+    #chat {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 900px;
+      max-width: 95vw;
+      height: 85vh;
+      min-height: 500px;
+      background: linear-gradient(to bottom, rgba(14, 14, 24, 0.96), rgba(8, 8, 14, 0.98));
+      backdrop-filter: blur(40px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.8), 0 0 0 2000px rgba(0, 0, 0, 0.6);
+      display: none;
+      flex-direction: column;
+      pointer-events: all;
+      z-index: 1000;
+      border-radius: 28px;
+      overflow: hidden;
+    }
+
+    #ch {
+      padding: 20px 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    #cav {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #000;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px currentcolor;
+    }
+
+    #cinfo {
+      flex: 1;
+    }
+
+    #cname {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    #crole {
+      color: #aaa;
+      font-size: 12px;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+      font-weight: bold;
+    }
+
+    #ccl {
+      color: #888;
+      font-size: 28px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: 0.3s;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    #ccl:hover {
+      color: #fff;
+      transform: rotate(90deg);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    #chips {
+      padding: 15px 30px 0;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ddd;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    #msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #msgs::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #msgs::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .msg {
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 85%;
+      padding: 14px 22px;
+      word-wrap: break-word;
+    }
+
+    .msg.u {
+      align-self: flex-end;
+      color: #fff;
+      background: linear-gradient(135deg, #2a2a3f, #3b3b55);
+      border-radius: 22px 22px 6px 22px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .msg.a {
+      align-self: flex-start;
+      color: #eee;
+      background: rgba(0, 0, 0, 0.5);
+      border-left: 4px solid;
+      border-radius: 6px 22px 22px 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .msg.a .spk {
+      font-weight: 900;
+      margin-right: 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .msg.ld {
+      color: #888;
+      font-style: italic;
+      padding: 8px 15px;
+    }
+
+    #ir {
+      padding: 20px 30px;
+      display: flex;
+      gap: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    #ci {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 15px;
+      padding: 16px 24px;
+      border-radius: 18px;
+      outline: none;
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+
+    #ci:focus {
+      background: rgba(0, 0, 0, 0.7);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+    }
+
+    #sb {
+      font-size: 14px;
+      font-weight: bold;
+      padding: 0 32px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid;
+      transition: all 0.3s;
+    }
+
+    #sb:hover {
+      filter: brightness(1.2);
+      transform: scale(1.03);
+    }
+
+    /* PROJECTS */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 25px;
+    }
+
+    .project-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 25px;
+      transition: all 0.3s;
+    }
+
+    .project-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .proj-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .proj-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 15px currentcolor;
+    }
+
+    .proj-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .proj-url {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .kanban-cols {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .kanban-col {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .kanban-col-title {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .kanban-col.todo .kanban-col-title {
+      background: rgba(100, 100, 120, 0.2);
+      color: #aaa;
+    }
+
+    .kanban-col.doing .kanban-col-title {
+      background: rgba(245, 212, 78, 0.15);
+      color: #f5d44e;
+    }
+
+    .kanban-col.done .kanban-col-title {
+      background: rgba(78, 245, 176, 0.15);
+      color: #4ef5b0;
+    }
+
+    .kanban-tasks {
+      min-height: 80px;
+    }
+
+    .k-task {
+      font-size: 13px;
+      color: #ddd;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      cursor: grab;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+
+    .k-task:active {
+      cursor: grabbing;
+    }
+
+    .k-task:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(2px);
+    }
+
+    .k-task-del {
+      color: #666;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .k-task-del:hover {
+      color: #f54e4e;
+    }
+
+    .add-task-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .add-task-inp {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .add-task-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #aaa;
+      padding: 0 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 16px;
+    }
+
+    .add-task-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .prog-bar-bg {
+      height: 8px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 15px;
+      border: 1px solid rgba(0, 0, 0, 0.8);
+    }
+
+    .prog-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s;
+    }
+
+    /* CONFIG & FORMS */
+    .config-grp {
+      margin-bottom: 25px;
+    }
+
+    .config-lbl {
+      display: block;
+      color: #ccc;
+      font-size: 13px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .config-inp {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    .config-inp:focus {
+      border-color: #f5d44e;
+      outline: none;
+      box-shadow: 0 0 15px rgba(245, 212, 78, 0.2);
+    }
+
+    .btn-primary {
+      background: #f5d44e;
+      color: #000;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 15px;
+      font-family: inherit;
+      transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.2);
+      box-shadow: 0 0 20px rgba(245, 212, 78, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* NOTES PANEL */
+    .notes-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 20px;
+      height: 100%;
+    }
+
+    .notes-list {
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      padding-right: 20px;
+    }
+
+    .notes-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .notes-list-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #888;
+      letter-spacing: 1px;
+    }
+
+    .new-note-btn {
+      background: rgba(245, 212, 78, 0.1);
+      border: 1px solid #f5d44e44;
+      color: #f5d44e;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .new-note-btn:hover {
+      background: rgba(245, 212, 78, 0.2);
+    }
+
+    .note-item {
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .note-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateX(2px);
+    }
+
+    .note-item.active {
+      border-color: #f5d44e88;
+      background: rgba(245, 212, 78, 0.08);
+    }
+
+    .note-item-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #ccc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .note-item-date {
+      font-size: 10px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .note-item-tag {
+      font-size: 9px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: inline-block;
+      font-weight: bold;
+    }
+
+    .note-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .note-title-inp {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 18px;
+      padding: 15px;
+      border-radius: 12px;
+      outline: none;
+      font-family: inherit;
+      font-weight: 900;
+    }
+
+    .note-title-inp:focus {
+      border-color: #f5d44e44;
+    }
+
+    .note-tag-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .note-tag-label {
+      font-size: 12px;
+      color: #888;
+      font-weight: bold;
+    }
+
+    .note-tag-sel {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ccc;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .note-body-inp {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #bbb;
+      font-size: 14px;
+      padding: 20px;
+      border-radius: 12px;
+      outline: none;
+      font-family: inherit;
+      resize: none;
+      line-height: 1.7;
+      min-height: 300px;
+    }
+
+    .note-body-inp:focus {
+      border-color: #f5d44e44;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .note-save-btn {
+      background: rgba(78, 245, 176, 0.1);
+      border: 1px solid #4ef5b0;
+      color: #4ef5b0;
+      font-size: 13px;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .note-save-btn:hover {
+      background: rgba(78, 245, 176, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .note-del-btn {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #888;
+      font-size: 13px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .note-del-btn:hover {
+      border-color: #f54e4e;
+      color: #f54e4e;
+    }
+
+    .note-empty {
+      color: #555;
+      font-size: 14px;
+      text-align: center;
+      padding: 100px 0;
+      font-weight: bold;
+    }
+
+    /* HISTORY */
+    .hist-advisor {
+      margin-bottom: 30px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hist-adv-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hist-adv-name {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .hist-adv-count {
+      font-size: 12px;
+      color: #777;
+      margin-left: auto;
+    }
+
+    .hist-msg {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hist-msg-role {
+      font-size: 11px;
+      margin-bottom: 6px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .hist-msg-text {
+      font-size: 13px;
+      color: #ccc;
+      line-height: 1.6;
+    }
+
+    .hist-empty {
+      color: #555;
+      font-size: 15px;
+      text-align: center;
+      padding: 80px 0;
+      font-weight: bold;
+    }
+
+    #status-dock {
+      position: absolute;
+      left: 25px;
+      bottom: 95px;
+      width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: all;
+    }
+
+    .dock-card,
+    .dash-card,
+    .workspace-card,
+    .skill-card {
+      background: rgba(8, 10, 20, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    .dock-kicker,
+    .section-kicker {
+      color: #7f8da6;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .dock-headline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .dock-headline strong {
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .status-pill::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .status-pill.connected {
+      color: #4ef5b0;
+      background: rgba(78, 245, 176, 0.08);
+      border-color: rgba(78, 245, 176, 0.18);
+    }
+
+    .status-pill.pending {
+      color: #f5d44e;
+      background: rgba(245, 212, 78, 0.08);
+      border-color: rgba(245, 212, 78, 0.18);
+    }
+
+    .status-pill.error {
+      color: #f54e4e;
+      background: rgba(245, 78, 78, 0.08);
+      border-color: rgba(245, 78, 78, 0.18);
+    }
+
+    .dock-note,
+    .soft-note {
+      color: #92a1b8;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .dock-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .dock-metric {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .dock-metric .k {
+      color: #7f8da6;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .dock-metric .v {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .mini-bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mini-bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4ef5b0, #4e9cf5);
+      box-shadow: 0 0 16px rgba(78, 245, 176, 0.35);
+    }
+
+    .dock-chip-row,
+    .meta-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #dbe6f5;
+      border-radius: 999px;
+      font-size: 11px;
+      padding: 7px 10px;
+      font-weight: bold;
+    }
+
+    #advisor-rail {
+      position: absolute;
+      right: 24px;
+      bottom: 95px;
+      width: 270px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: all;
+    }
+
+    .advisor-rail-card {
+      background: rgba(8, 10, 20, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 14px;
+      backdrop-filter: blur(14px);
+    }
+
+    .advisor-rail-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .advisor-mini-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #000;
+    }
+
+    .advisor-mini-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .advisor-mini-role {
+      color: #8d9bb0;
+      font-size: 11px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .advisor-rail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rail-btn,
+    .ghost-btn,
+    .ghost-select {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .rail-btn:hover,
+    .ghost-btn:hover,
+    .ghost-select:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .dash-grid,
+    .workspace-grid,
+    .skills-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .dash-grid {
+      grid-template-columns: 1.4fr 1fr;
+      margin-bottom: 20px;
+    }
+
+    .dash-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .metric-card .mk {
+      color: #7f8da6;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .metric-card .mv {
+      font-size: 34px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric-card .mn {
+      color: #95a4ba;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .list-row {
+      display: flex;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .row-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .row-note {
+      color: #95a4ba;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .row-side {
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .progress-shell {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      transition: width 0.3s ease;
+    }
+
+    .workspace-grid,
+    .skills-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workspace-files {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .workspace-file {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .workspace-file strong {
+      display: block;
+      color: #fff;
+      font-size: 12px;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+
+    .workspace-file span {
+      color: #92a1b8;
+      font-size: 11px;
+      line-height: 1.6;
+      display: block;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 220px auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    #chat-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 30px 0;
+    }
+
+    #chat-context-line {
+      padding: 10px 30px 0;
+      color: #8d9bb0;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1280px) {
+      .dash-grid,
+      .workspace-grid,
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dash-metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 980px) {
+      #status-dock,
+      #advisor-rail {
+        width: calc(100vw - 32px);
+        left: 16px;
+        right: 16px;
+      }
+
+      #advisor-rail {
+        display: none;
+      }
+
+      #status-dock {
+        bottom: 110px;
+      }
+
+      .inline-form,
+      .dash-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #teleport-flash {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2000;
+      transition: opacity 0.15s ease-in;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="gc">
+    <div id="teleport-flash"></div>
+    <canvas id="c3d"></canvas>
+    <div id="hud">
+      <div id="hud-tl">
+        <div class="t">TR0Y · STUDIO</div>
+        <div class="s">Advisory Office 2.0 — Punta Cana</div>
+      </div>
+      <canvas id="minimap"></canvas>
+      <div id="top-btns">
+        <button class="top-btn" id="btn-dash"
+          style="color:#4ef5b0;border-color:#4ef5b044;background:rgba(78,245,176,0.1)">Dashboard</button>
+        <button class="top-btn" id="btn-workspace"
+          style="color:#7bd8ff;border-color:#7bd8ff44;background:rgba(123,216,255,0.1)">Workspaces</button>
+        <button class="top-btn" id="btn-cfg"
+          style="color:#f54e4e;border-color:#f54e4e44;background:rgba(245,78,78,0.1)">⚙️ API Config</button>
+        <button class="top-btn" id="btn-proj"
+          style="color:#f5a44e;border-color:#f5a44e44;background:rgba(245,164,78,0.1)">🗂 Proyectos</button>
+        <button class="top-btn" id="btn-skills"
+          style="color:#b88cff;border-color:#b88cff44;background:rgba(184,140,255,0.1)">Skills</button>
+        <button class="top-btn" id="btn-notes"
+          style="color:#f5d44e;border-color:#f5d44e44;background:rgba(245,212,78,0.1)">📝 Notas</button>
+        <button class="top-btn" id="btn-hist"
+          style="color:#4e9cf5;border-color:#4e9cf544;background:rgba(78,156,245,0.1)">📋 Historial</button>
+        <button class="top-btn" id="btn-integrations"
+          style="color:#f97316;border-color:#f9731644;background:rgba(249,115,22,0.1)">🔗 Integraciones</button>
+      </div>
+      <div id="status-dock"></div>
+      <div id="advisor-rail"></div>
+      <div id="ph">Presiona E para consultar</div>
+      <div id="ctrl">W A S D — mover · ← → — girar · E — consultar · C — cámara</div>
+      <input type="file" id="workspace-picker" webkitdirectory directory multiple style="display:none" onchange="handleWorkspaceUpload(event)">
+    </div>
+
+    <!-- CHAT -->
+    <div id="chat">
+      <div id="ch">
+        <div id="cav"></div>
+        <div id="cinfo">
+          <div id="cname">—</div>
+          <div id="crole">—</div>
+        </div>
+        <div id="chat-actions">
+          <button id="ccl">✕</button>
+        </div>
+      </div>
+      <div id="chat-controls">
+        <select id="chat-project-select" class="ghost-select"></select>
+        <select id="chat-model-select" class="ghost-select" onchange="saveSelectedModel()">
+          <option value="claude-opus-4-6" selected>Claude Opus 4.6 ⚡ + Web</option>
+          <option value="claude-sonnet-4-6">Claude Sonnet 4.6 + Web</option>
+          <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet</option>
+          <option value="gemini-1.5-pro">Gemini 1.5 Pro (directo)</option>
+          <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash (directo)</option>
+          <option value="llama-3.3-70b-specdec">Llama 3.3 70B (Groq)</option>
+          <option value="ollama:llama3.2:latest">Llama 3.2 Local (Ollama)</option>
+          <option value="nvidia/meta/llama-3.1-70b-instruct">NVIDIA Llama 3.1 70B</option>
+          <option value="gpt-4o-mini">GPT-4o Mini (OpenAI)</option>
+          <option value="deepseek-chat">DeepSeek Chat</option>
+        </select>
+        <button class="ghost-btn" onclick="runAdvisorAction('plan')">Plan</button>
+        <button class="ghost-btn" onclick="runAdvisorAction('audit')">Auditar</button>
+        <button class="ghost-btn" onclick="runAdvisorAction('tasks')">Tareas</button>
+        <button class="ghost-btn" onclick="runAdvisorAction('context')">Contexto</button>
+      </div>
+      <div id="chips"></div>
+      <div id="chat-context-line"></div>
+      <div id="msgs"></div>
+      <div id="ir">
+        <input id="ci" placeholder="Escribe tu mensaje aquí..." maxlength="1000">
+        <button id="sb">Enviar</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD PANEL -->
+    <div class="overlay-panel" id="panel-dash">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#4ef5b0">DASHBOARD OPERATIVO</div>
+        <button class="panel-close" onclick="closePanel('panel-dash')">✕</button>
+      </div>
+      <div class="panel-body" id="dash-body" style="background: radial-gradient(circle at top right, rgba(78,245,176,0.05), transparent);"></div>
+    </div>
+
+    <!-- WORKSPACE PANEL -->
+    <div class="overlay-panel" id="panel-workspace">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#7bd8ff">WORKSPACES Y CARPETAS</div>
+        <div style="display:flex;gap:15px;align-items:center;">
+          <button class="add-task-btn" style="background:rgba(245,78,78,0.1);border-color:#f54e4e44;color:#f54e4e;" onclick="clearWorkspace()">Eliminar Workspace</button>
+          <button class="add-task-btn" onclick="document.getElementById('workspace-picker').click()">Cargar carpeta</button>
+          <button class="panel-close" onclick="closePanel('panel-workspace')">✕</button>
+        </div>
+      </div>
+      <div class="panel-body" id="workspace-body"></div>
+    </div>
+
+    <!-- CONFIG PANEL -->
+    <div class="overlay-panel" id="panel-cfg">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#f54e4e">⚙️ CONFIGURACIÓN DEL SISTEMA</div>
+        <button class="panel-close" onclick="closePanel('panel-cfg')">✕</button>
+      </div>
+      <div class="panel-body">
+        <div class="config-grp">
+          <label class="config-lbl">Clave API de Claude (Anthropic)</label>
+          <input type="password" id="api-key-anthropic" class="config-inp" placeholder="sk-ant-...">
+        </div>
+        <div class="config-grp">
+          <label class="config-lbl">Clave API de Gemini (Google)</label>
+          <input type="password" id="api-key-gemini" class="config-inp" placeholder="AIzaSy...">
+        </div>
+        <div class="config-grp">
+          <label class="config-lbl">Clave API de Groq (Llama 3 Free)</label>
+          <input type="password" id="api-key-groq" class="config-inp" placeholder="gsk_...">
+        </div>
+        <div class="config-grp">
+          <label class="config-lbl">Clave API de OpenAI (GPT)</label>
+          <input type="password" id="api-key-openai" class="config-inp" placeholder="sk-proj-...">
+        </div>
+        <div class="config-grp">
+          <label class="config-lbl">Clave API de DeepSeek</label>
+          <input type="password" id="api-key-deepseek" class="config-inp" placeholder="sk-...">
+        </div>
+        <div class="config-grp">
+          <label class="config-lbl">Clave API de NVIDIA (NIM)</label>
+          <input type="password" id="api-key-nvidia" class="config-inp" placeholder="nvapi-...">
+        </div>
+        <div class="config-grp">
+          <label class="config-lbl">URL Proxy / Gateway (Opcional)</label>
+          <input type="text" id="api-proxy-url" class="config-inp" placeholder="http://localhost:11434/v1">
+          <p class="api-status-msg" style="color:#666;font-size:12px;margin-top:8px;">Para Llama local usa Ollama: http://localhost:11434/v1</p>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px;">
+          <button id="save-api-btn" class="btn-primary" style="background:#f54e4e;flex:1" onclick="saveAllApiKeys()">Guardar Configuración</button>
+          <button class="note-del-btn" style="padding:10px" onclick="resetSystem()">Limpiar Caché y Llaves</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div class="overlay-panel" id="panel-hist">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#4e9cf5">📋 HISTORIAL DE CONVERSACIONES</div>
+        <div style="display:flex;gap:15px;align-items:center;">
+          <button class="add-task-btn" onclick="clearAllHistory()">Borrar todo</button>
+          <button class="panel-close" onclick="closePanel('panel-hist')">✕</button>
+        </div>
+      </div>
+      <div class="panel-body" id="hist-body"></div>
+    </div>
+
+    <!-- PROJECTS PANEL -->
+    <div class="overlay-panel" id="panel-proj">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#f5a44e">🗂 GESTIÓN DE PROYECTOS TROY</div>
+        <button class="panel-close" onclick="closePanel('panel-proj')">✕</button>
+      </div>
+      <div class="panel-body" id="proj-body"></div>
+    </div>
+
+    <!-- SKILLS PANEL -->
+    <div class="overlay-panel" id="panel-skills">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#b88cff">SKILLS & AGENT CAPABILITIES</div>
+        <button class="panel-close" onclick="closePanel('panel-skills')">✕</button>
+      </div>
+      <div class="panel-body" id="skills-body"></div>
+    </div>
+
+    <!-- INTEGRATIONS PANEL -->
+    <div class="overlay-panel" id="panel-integrations">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#f97316">🔗 INTEGRACIONES & APIS EXTERNAS</div>
+        <button class="panel-close" onclick="closePanel('panel-integrations')">✕</button>
+      </div>
+      <div class="panel-body" id="integrations-body" style="overflow-y:auto;"></div>
+    </div>
+
+    <!-- NOTES PANEL -->
+    <div class="overlay-panel" id="panel-notes">
+      <div class="panel-header">
+        <div class="panel-title" style="color:#f5d44e">📝 NOTAS & TAREAS</div>
+        <button class="panel-close" onclick="closePanel('panel-notes')">✕</button>
+      </div>
+      <div class="panel-body" id="notes-body" style="overflow:hidden;height:calc(100% - 70px);"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ══════════════════════════════════════════════════════
+    // STORAGE HELPERS
+    // ══════════════════════════════════════════════════════
+    const LS = {
+      get: (k) => { try { return JSON.parse(localStorage.getItem('troy_' + k) || 'null'); } catch (e) { return null; } },
+      set: (k, v) => { try { localStorage.setItem('troy_' + k, JSON.stringify(v)); } catch (e) { } },
+      del: (k) => { localStorage.removeItem('troy_' + k); }
+    };
+
+    function ts() { return new Date().toLocaleString('es-DO', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+
+    // ══════════════════════════════════════════════════════
+    // ADVISORS (CON REGLA GLOBAL DE MONETIZACIÓN/CRYPTO)
+    // ══════════════════════════════════════════════════════
+    const GLOBAL_RULES = `\n\nREGLA GLOBAL PARA TODOS LOS ASESORES: Troy exige un nivel mega profesional. Además de tu especialidad, debes incorporar enfoques para monetizar cuentas, publicidad masiva (Ads), generación de tokens, lanzamiento en dApps, web3, y metodologías rápidas para ganar dinero en tiempo real. Mantén un tono futurista, visionario, altamente técnico y orientado 100% a las ganancias.`;
+
+    const ADVISORS = [
+      {
+        id: 'nova', name: 'Nova Chen', role: 'SEO, Ads & Crypto Marketing', initials: 'NC', hex: '#4ef5b0', hexN: 0x4ef5b0,
+        pos: { x: -6, z: -4 },
+        intro: '¡Bienvenido, Troy! Soy Nova. Optimizada y lista. Puedo escalar tu tráfico con SEO y Ads, así como viralizar tus lanzamientos de tokens.',
+        system: `Eres Nova Chen, experta en Growth Mkt, SEO, campañas ADS y marketing en ecosistemas Crypto/Web3. Conoces los proyectos de Troy: Multizona, El Arepero, VenturesPC, y marcas personales.` + GLOBAL_RULES,
+        topics: ['Campaña Ads TheSportDecoder', 'Marketing para nuevo Token', 'SEO y Monetización local']
+      },
+
+      {
+        id: 'rex', name: 'Rex Volkov', role: 'Web Dev, Web3 & Performance', initials: 'RV', hex: '#4e9cf5', hexN: 0x4e9cf5,
+        pos: { x: 6, z: -4 },
+        intro: 'Saludos Troy. Rex en línea. Tus dApps y plataformas necesitan ser impecables. ¿Qué arquitectura levantamos hoy?',
+        system: `Eres Rex Volkov, Full-Stack Dev y experto arquitecto Web3. Construyes dApps, optimizas performance y preparas infraestructuras para tokens de alto tráfico.` + GLOBAL_RULES,
+        topics: ['Arquitectura dApp y Smart Contracts', 'Performance VenturesPC', 'Stack TheSportDecoder']
+      },
+
+      {
+        id: 'zara', name: 'Zara Okonkwo', role: 'IA, Trading Bots & Automatización', initials: 'ZO', hex: '#a44ef5', hexN: 0xa44ef5,
+        pos: { x: -6, z: 5 },
+        intro: 'Troy, Zara al habla. Mis modelos de IA y bots de automatización están listos para maximizar tus métricas y operaciones.',
+        system: `Eres Zara Okonkwo, experta en IA, Bots (Claude, n8n) y automatización de procesos y trading algorítmico.` + GLOBAL_RULES,
+        topics: ['Automatizar lanzamientos y bots', 'IA TheSportDecoder', 'Optimizar Bots Arepero']
+      },
+
+      {
+        id: 'marco', name: 'Marco Reyes', role: 'Monetización, Estrategia & Wealth', initials: 'MR', hex: '#f5a44e', hexN: 0xf5a44e,
+        pos: { x: 6, z: 5 },
+        intro: 'Marco Reyes aquí. Todo proyecto debe generar capital. Vamos a revisar tus cuentas, pricing y oportunidades de monetización.',
+        system: `Eres Marco Reyes, estratega financiero, experto en monetización pura, venta de cuentas, embudos de alta conversión y estructuración financiera.` + GLOBAL_RULES,
+        topics: ['Monetizar de inmediato', 'Pricing y Upsells', 'Estrategia de Cripto Wealth']
+      },
+
+      {
+        id: 'kai', name: 'Kai Nakamura', role: 'Tokenomics, Smart Contracts & CoreDAO', initials: 'KN', hex: '#f54e9c', hexN: 0xf54e9c,
+        pos: { x: 0, z: -7 },
+        intro: 'Kai Nakamura conectado. El ecosistema CoreDAO e IPFS ofrece el terreno perfecto. Construyamos tu próximo token desde la raíz.',
+        system: `Eres Kai Nakamura, desarrollador Blockchain hardcore, creador de Smart Contracts, y arquitecto de Tokenomics en CoreDAO y Web3 resuelto.` + GLOBAL_RULES,
+        topics: ['Crear un Token para Troy', 'Desarrollar dApp en Multizona', 'Liquidez y Tokenomics']
+      },
+
+      {
+        id: 'arepero', name: 'El Arepero', role: 'Growth Agent · Punta Cana 🫓', initials: 'EA', hex: '#f97316', hexN: 0xf97316,
+        pos: { x: 0, z: -3 },
+        intro: '¡Bienvenido! Soy el motor de crecimiento de El Arepero — elarepero.com · @areperopuntocom · Uvero Alto, Punta Cana. Listo para dominar Google Maps, Instagram y las ventas. ¿Qué atacamos hoy?',
+        system: `Eres el motor de crecimiento de élite de El Arepero. Ejecuta auditorías reales con web_fetch y web_search. Produce activos listos para publicar.`,
+        topics: ['Auditar elarepero.com ahora', '7 posts de Instagram listos', 'Estrategia Google Business Profile']
+      }
+    ];
+
+    // ══════════════════════════════════════════════════════
+    // DEFAULT DATA & CFG
+    // ══════════════════════════════════════════════════════
+    function getApiKey(provider = 'anthropic') { 
+      let key = LS.get('api_key_' + provider);
+      // Fallback a las llaves proporcionadas por Troy si no hay nada guardado
+      if (!key) {
+        if (provider === 'gemini') return ''; // No usar llaves quemadas si fallan
+        if (provider === 'groq') return '';
+      }
+      return key || ''; 
+    }
+    
+    let apiConnected = LS.get('api_connected') || false;
+    let apiError = "";
+    let currentWorkspace = LS.get('current_workspace') || { name: "Ninguno", files: [] };
+
+    async function saveAllApiKeys() {
+      const anthropic = document.getElementById('api-key-anthropic').value.trim();
+      const gemini = document.getElementById('api-key-gemini').value.trim();
+      const groq = document.getElementById('api-key-groq').value.trim();
+      const openai = document.getElementById('api-key-openai').value.trim();
+      const deepseek = document.getElementById('api-key-deepseek').value.trim();
+      const nvidia = document.getElementById('api-key-nvidia').value.trim();
+      const proxy = document.getElementById('api-proxy-url').value.trim();
+      
+      if(anthropic) LS.set('api_key_anthropic', anthropic);
+      if(gemini) LS.set('api_key_gemini', gemini);
+      if(groq) LS.set('api_key_groq', groq);
+      if(openai) LS.set('api_key_openai', openai);
+      if(deepseek) LS.set('api_key_deepseek', deepseek);
+      if(nvidia) LS.set('api_key_nvidia', nvidia);
+      if(proxy) LS.set('api_proxy_url', proxy); else LS.del('api_proxy_url');
+      
+      apiConnected = (anthropic || gemini || groq || openai || deepseek || nvidia || proxy);
+      LS.set('api_connected', apiConnected);
+      
+      const btn = document.getElementById('save-api-btn');
+      btn.textContent = "¡Guardado!";
+      setTimeout(() => {
+        btn.textContent = "Guardar Configuración";
+        closePanel('panel-cfg');
+        updateStatusDock();
+      }, 1000);
+    }
+
+    window.saveSelectedModel = () => {
+      LS.set('selected_model', document.getElementById('chat-model-select').value);
+    };
+
+    window.resetSystem = () => {
+      if(!confirm("¿Seguro que quieres limpiar todas las llaves y configuraciones guardadas? Esto reiniciará el sistema.")) return;
+      localStorage.clear();
+      location.reload();
+    };
+
+    const DEFAULT_PROJECTS = [
+      { id: 'multizona', name: 'Multizona dApp', url: 'multizona.com', color: '#4ef5b0', tasks: { todo: ['Expandir a Santiago', 'Smart Contract Subscripciones'], doing: ['NFC cards distribución', 'Tokenomics Review'], done: ['IPFS CoreDAO', 'Apertura PC'] } },
+      { id: 'arepero', name: 'El Arepero', url: 'elarepero.com', color: '#f5a44e', tasks: { todo: ['Lanzar cigar boutique'], doing: ['WhatsApp IA Agente'], done: ['Delivery 24/7', 'Menú IA'] } },
+      { id: 'venturespc', name: 'VenturesPC', url: 'venturespc.com', color: '#4e9cf5', tasks: { todo: ['Ads Turistas USA'], doing: ['Optimizar Performance'], done: ['Dark Ocean UI'] } },
+      { id: 'sportdecoder', name: 'TheSportDecoder', url: 'thesportdecoder.com', color: '#f54e9c', tasks: { todo: ['Modelo Predicciones IA'], doing: ['UX/UI Design'], done: [] } }
+    ];
+    function getProjects() { return LS.get('projects') || JSON.parse(JSON.stringify(DEFAULT_PROJECTS)); }
+    function saveProjects(p) { LS.set('projects', p); }
+
+    function getNotes() { return LS.get('notes') || []; }
+    function saveNotes(n) { LS.set('notes', n); }
+    const NOTE_TAGS = [
+      { id: 'idea', label: '💡 Idea Web3', color: '#f5d44e' },
+      { id: 'tarea', label: '✅ Tarea', color: '#4ef5b0' },
+      { id: 'consejo', label: '🎯 Crecimiento', color: '#4e9cf5' },
+      { id: 'urgente', label: '🔥 Urgente', color: '#f54e4e' },
+      { id: 'general', label: '📌 General', color: '#aaa' }
+    ];
+    let activeNoteId = null;
+
+    function getHistory(advisorId) { return LS.get('hist_' + advisorId) || []; }
+    function saveHistory(advisorId, msgs) {
+      const all = getHistory(advisorId);
+      all.push(...msgs);
+      if (all.length > 100) all.splice(0, all.length - 100);
+      LS.set('hist_' + advisorId, all);
+    }
+    window.clearAllHistory = function () {
+      if (!confirm('¿Borrar todo el historial?')) return;
+      ADVISORS.forEach(a => LS.del('hist_' + a.id));
+      renderHistory();
+    };
+
+    // ══════════════════════════════════════════════════════
+    // PANEL SYSTEM
+    // ══════════════════════════════════════════════════════
+    let panelOpen = false;
+    function openPanel(id) {
+      document.querySelectorAll('.overlay-panel').forEach(p => p.style.display = 'none');
+      const p = document.getElementById(id); p.style.display = 'flex';
+      panelOpen = true;
+      if (id === 'panel-hist') renderHistory();
+      if (id === 'panel-dash') renderDashboard();
+      if (id === 'panel-proj') renderProjects();
+      if (id === 'panel-notes') renderNotes();
+      if (id === 'panel-skills') renderSkills();
+      if (id === 'panel-cfg') {
+        document.getElementById('api-key-anthropic').value = LS.get('api_key_anthropic') || '';
+        document.getElementById('api-key-gemini').value = getApiKey('gemini');
+        document.getElementById('api-key-groq').value = getApiKey('groq');
+        document.getElementById('api-key-openai').value = LS.get('api_key_openai') || '';
+        document.getElementById('api-key-deepseek').value = LS.get('api_key_deepseek') || '';
+        document.getElementById('api-key-nvidia').value = LS.get('api_key_nvidia') || '';
+        document.getElementById('api-proxy-url').value = LS.get('api_proxy_url') || '';
+      }
+    }
+    window.closePanel = function (id) { document.getElementById(id).style.display = 'none'; panelOpen = false; }
+    document.getElementById('btn-hist').onclick = () => openPanel('panel-hist');
+    document.getElementById('btn-proj').onclick = () => openPanel('panel-proj');
+    document.getElementById('btn-notes').onclick = () => openPanel('panel-notes');
+    document.getElementById('btn-cfg').onclick = () => openPanel('panel-cfg');
+    document.getElementById('btn-workspace').onclick = () => openPanel('panel-workspace');
+    document.getElementById('btn-skills').onclick = () => openPanel('panel-skills');
+    document.getElementById('btn-dash').onclick = () => openPanel('panel-dash');
+
+    // ── WORKSPACE LOGIC ──
+    async function handleWorkspaceUpload(e) {
+      const files = Array.from(e.target.files);
+      if (files.length === 0) return;
+
+      const folderName = files[0].webkitRelativePath.split('/')[0];
+      const textExts = new Set(['js','ts','jsx','tsx','html','css','json','txt','md','py','php','xml','yaml','yml','sh','bat','env','sql','graphql','vue','svelte','rs','go','java','c','cpp','h']);
+
+      // Leer contenido de archivos de texto (hasta 50 archivos, 80KB max cada uno)
+      const processedFiles = await Promise.all(
+        files.slice(0, 60).map(f => new Promise(resolve => {
+          const ext = f.name.split('.').pop().toLowerCase();
+          if (textExts.has(ext) && f.size < 80000) {
+            const reader = new FileReader();
+            reader.onload = ev => resolve({ name: f.webkitRelativePath, size: f.size, type: f.type, _textContent: ev.target.result.slice(0, 4000) });
+            reader.onerror = () => resolve({ name: f.webkitRelativePath, size: f.size, type: f.type });
+            reader.readAsText(f);
+          } else {
+            resolve({ name: f.webkitRelativePath, size: f.size, type: f.type });
+          }
+        }))
+      );
+
+      const withContent = processedFiles.filter(f => f._textContent).length;
+      currentWorkspace = { name: folderName, files: processedFiles };
+      LS.set('current_workspace', currentWorkspace);
+      renderWorkspace();
+      updateStatusDock();
+      alert(`Workspace "${folderName}" cargado: ${files.length} archivos (${withContent} con contenido disponible para los agentes).`);
+    }
+
+    window.clearWorkspace = function() {
+      if (!currentWorkspace.files.length) return;
+      if (!confirm('¿Deseas eliminar el workspace actual y desindexar los archivos de la memoria de los agentes?')) return;
+      currentWorkspace = { name: "Ninguno", files: [] };
+      LS.set('current_workspace', currentWorkspace);
+      renderWorkspace();
+      updateStatusDock();
+    };
+
+    function renderWorkspace() {
+      const body = document.getElementById('workspace-body');
+      if (!currentWorkspace.files.length) {
+        body.innerHTML = '<div class="note-empty">No hay una carpeta activa. Usa el botón superior para cargar un proyecto local.</div>';
+        return;
+      }
+      
+      body.innerHTML = `
+        <div class="workspace-grid">
+          <div class="workspace-card">
+            <div class="section-kicker">PROYECTO ACTIVO</div>
+            <div class="dock-headline"><strong>${currentWorkspace.name}</strong></div>
+            <div class="soft-note">Estructura detectada. Los asesores ahora tienen visibilidad de estos archivos.</div>
+            <div class="workspace-files">
+              ${currentWorkspace.files.map(f => `
+                <div class="workspace-file">
+                  <strong>${f.name}</strong>
+                  <span>${(f.size / 1024).toFixed(1)} KB</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ── DASHBOARD LOGIC ──
+    function getFileTypeChartHTML() {
+      if (!currentWorkspace.files || !currentWorkspace.files.length) {
+        return '<div class="soft-note" style="margin-top:10px">No hay archivos indexados en el workspace actual para analizar.</div>';
+      }
+      const extMap = {};
+      currentWorkspace.files.forEach(f => {
+        const ext = f.name.split('.').pop().toLowerCase() || 'txt';
+        extMap[ext] = (extMap[ext] || 0) + 1;
+      });
+      const sorted = Object.entries(extMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const total = currentWorkspace.files.length;
+      const colors = ['#4ef5b0', '#4e9cf5', '#f5d44e', '#f54e4e', '#b88cff'];
+      let currentAngle = 0;
+      let paths = '';
+      sorted.forEach(([ext, count], i) => {
+        const sliceAngle = (count / total) * 2 * Math.PI;
+        const x1 = 50 + 42 * Math.cos(currentAngle), y1 = 50 + 42 * Math.sin(currentAngle);
+        currentAngle += sliceAngle;
+        const x2 = 50 + 42 * Math.cos(currentAngle), y2 = 50 + 42 * Math.sin(currentAngle);
+        const largeArc = sliceAngle > Math.PI ? 1 : 0;
+        paths += `<path d="M 50 50 L ${x1} ${y1} A 42 42 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${colors[i % colors.length]}" stroke="rgba(0,0,0,0.3)" stroke-width="0.5" />`;
+      });
+      const legend = sorted.map(([ext, count], i) => `
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
+          <div style="width:10px; height:10px; border-radius:2px; background:${colors[i % colors.length]}"></div>
+          <span style="color:#eee; font-size:10px; font-weight:bold; text-transform:uppercase;">${ext}</span>
+          <span style="color:#7f8da6; font-size:10px;">${Math.round(count/total*100)}%</span>
+        </div>
+      `).join('');
+      return `<div style="display:flex; align-items:center; gap:20px; margin-top:12px; background:rgba(255,255,255,0.03); padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.05);">
+        <svg viewBox="0 0 100 100" style="width:90px; height:90px; transform:rotate(-90deg); flex-shrink:0;">${paths}<circle cx="50" cy="50" r="18" fill="#0c0c16" /></svg>
+        <div style="flex:1">${legend}</div></div>`;
+    }
+
+    function renderDashboard() {
+      const projects = getProjects();
+      const totalTasks = projects.reduce((acc, p) => acc + p.tasks.todo.length + p.tasks.doing.length + p.tasks.done.length, 0);
+      const doneTasks = projects.reduce((acc, p) => acc + p.tasks.done.length, 0);
+      const completion = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      const uptime = Math.floor(performance.now() / 1000);
+
+      document.getElementById('dash-body').innerHTML = `
+        <div class="dash-metrics">
+          <div class="metric-card"><div class="mk">COMPLETADO</div><div class="mv">${completion}%</div><div class="mn">Tareas globales</div></div>
+          <div class="metric-card"><div class="mk">PROYECTOS</div><div class="mv">${projects.length}</div><div class="mn">Activos en sistema</div></div>
+          <div class="metric-card"><div class="mk">API STATUS</div><div class="mv" style="color:${apiConnected?'#4ef5b0':'#f54e4e'}">${apiConnected?'OK':'ERR'}</div><div class="mn">${apiError||'Conexión segura'}</div></div>
+          <div class="metric-card"><div class="mk">WORKSPACE</div><div class="mv">${currentWorkspace.files.length}</div><div class="mn">Archivos indexados</div></div>
+          <div class="metric-card"><div class="mk">NEURAL SYNC</div><div class="mv">${completion}%</div><div class="mn">Eficiencia de Tareas</div></div>
+          <div class="metric-card"><div class="mk">LATENCY</div><div class="mv">24<span style="font-size:12px">ms</span></div><div class="mn">Ping de Servidor</div></div>
+          <div class="metric-card"><div class="mk">UPTIME</div><div class="mv">${uptime}<span style="font-size:12px">s</span></div><div class="mn">Sesión Activa</div></div>
+          <div class="metric-card"><div class="mk">THREADS</div><div class="mv">${ADVISORS.length}</div><div class="mn">Agentes en Standby</div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="workspace-card">
+            <div class="section-kicker">ESTADO DE ASESORES</div>
+            <div class="section-kicker">AGENT STATUS MONITOR</div>
+            <div class="list-stack">
+              ${ADVISORS.map(a => `
+                <div class="list-row">
+                  <div class="row-main">
+                    <div class="row-title" style="color:${a.hex}">${a.name}</div>
+                    <div class="row-note">${a.role}</div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <div style="width:8px; height:8px; border-radius:50%; background:${a.hex}; box-shadow: 0 0 10px ${a.hex}"></div>
+                      <div class="row-title" style="color:${a.hex}; margin-bottom:0">${a.name.toUpperCase()}</div>
+                    </div>
+                    <div class="row-note" style="margin-left:18px;">Load: ${Math.floor(Math.random()*20)}% | Context: Active</div>
+                  </div>
+                  <div class="status-pill connected">ONLINE</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="workspace-card">
+             <div class="section-kicker">RESUMEN DE ACTIVIDAD</div>
+             <div class="soft-note">Bienvenido de nuevo, Troy. El sistema CoreDAO está sincronizado. Tienes ${projects[0].tasks.todo.length} tareas pendientes en ${projects[0].name}.</div>
+             <div class="section-kicker" style="margin-top:20px;">WORKSPACE ANALYSIS</div>
+             ${getFileTypeChartHTML()}
+          </div>
+
+          <div class="workspace-card" style="font-family: monospace; background: rgba(0,0,0,0.6); border: 1px solid #4ef5b033;">
+             <div class="section-kicker">SYSTEM CONSOLE LOG</div>
+             <div style="color: #4ef5b0; font-size: 11px; line-height: 1.4;">
+                [OK] Neural Link established.<br>
+                [INFO] Workspace "${currentWorkspace.name}" indexed successfully.<br>
+                [INFO] Found ${currentWorkspace.files.length} active files.<br>
+                [WARN] API latency spiked to 45ms...<br>
+                [OK] Synchronization with CoreDAO complete.<br>
+                > _
+             </div>
+          </div>
+        </div>`;
+    }
+
+    // ── SKILLS LOGIC ──
+    function renderSkills() {
+      const skills = [
+        { id: "web_auditor", name: "Web Auditor", desc: "Escaneo de vulnerabilidades y SEO profundo.", icon: "🔍", color: "#4e9cf5" },
+        { id: "token_mint", name: "Token Mint", desc: "Despliegue rápido de contratos ERC20/Core.", icon: "🪙", color: "#f5d44e" },
+        { id: "ads_gen", name: "Ads Gen", desc: "Generación de copies optimizados para conversiones.", icon: "📈", color: "#4ef5b0" },
+        { id: "n8n_automator", name: "n8n Automator", desc: "Conexión de flujos de trabajo en tiempo real.", icon: "⚡", color: "#b88cff" },
+        { id: "data_analyst", name: "Data Analyst", desc: "Análisis y scraping de datos web o APIs.", icon: "📊", color: "#f5a44e" },
+        { id: "market_research", name: "Market Research", desc: "Investigación de mercado y tendencias globales.", icon: "🌐", color: "#f54e9c" }
+      ];
+      
+      const activeSkills = LS.get('active_skills') || {};
+      
+      document.getElementById('skills-body').innerHTML = `
+        <div class="skills-grid">
+          ${skills.map(s => {
+            const isActive = !!activeSkills[s.id];
+            return `
+            <div class="skill-card" style="border: 1px solid ${isActive ? s.color + 'aa' : 'rgba(255, 255, 255, 0.08)'}; background: ${isActive ? s.color + '0a' : 'rgba(8, 10, 20, 0.76)'}; transition: all 0.3s; display: flex; flex-direction: column;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px;">
+                <div style="font-size:32px; filter: drop-shadow(0 0 10px ${isActive ? s.color + '88' : 'transparent'});">${s.icon}</div>
+                ${isActive ? `<div class="status-pill connected" style="color:${s.color}; background:${s.color}18; border-color:${s.color}44;">ACTIVO</div>` : ''}
+              </div>
+              <div class="row-title" style="${isActive ? 'color:' + s.color : ''}">${s.name}</div>
+              <div class="row-note" style="margin-bottom:15px; flex: 1;">${s.desc}</div>
+              <button class="add-task-btn" style="width:100%; transition: 0.3s; ${isActive ? `background: rgba(245, 78, 78, 0.1); color: #f54e4e; border-color: rgba(245, 78, 78, 0.3);` : `background: ${s.color}11; color: ${s.color}; border-color: ${s.color}44;`}" onclick="toggleSkill('${s.id}')">
+                ${isActive ? 'DESACTIVAR' : 'ACTIVAR MÓDULO'}
+              </button>
+            </div>
+            `;
+          }).join('')}
+        </div>`;
+    }
+
+    window.toggleSkill = function (id) {
+      const activeSkills = LS.get('active_skills') || {};
+      if (activeSkills[id]) {
+        delete activeSkills[id];
+      } else {
+        activeSkills[id] = true;
+      }
+      LS.set('active_skills', activeSkills);
+      renderSkills();
+    };
+
+    // ══════════════════════════════════════════════════════
+    // INTEGRACIONES — Instagram, GA4, AdSense, Windsor
+    // ══════════════════════════════════════════════════════
+    function getIntegrations() {
+      // Pega tus apis reales aquí remplazando los placeholders si deseas tenerlas preconfiguradas
+      return {
+        instagram_access_token: LS.get('ig_token') || 'TU_IG_TOKEN_AQUI',
+        instagram_user_id: LS.get('ig_user_id') || 'TU_IG_USER_ID_AQUI',
+        ga4_access_token: LS.get('ga4_token') || 'TU_GA4_TOKEN_AQUI',
+        ga4_property_id: LS.get('ga4_property') || 'TU_GA4_PROPERTY_ID_AQUI',
+        adsense_access_token: LS.get('adsense_token') || 'TU_ADSENSE_TOKEN_AQUI',
+        adsense_account_id: LS.get('adsense_account') || 'TU_ADSENSE_ACCOUNT_ID_AQUI',
+        windsor_api_key: LS.get('windsor_key') || 'TU_WINDSOR_API_KEY_AQUI'
+      };
+    }
+
+    function countActiveIntegrations() {
+      const i = getIntegrations();
+      let c = 0;
+      if (i.instagram_access_token && i.instagram_user_id) c++;
+      if (i.ga4_access_token && i.ga4_property_id) c++;
+      if (i.adsense_access_token && i.adsense_account_id) c++;
+      if (i.windsor_api_key) c++;
+      return c;
+    }
+
+    function renderIntegrations() {
+      const body = document.getElementById('integrations-body');
+      if (!body) return;
+      const ig = { token: LS.get('ig_token') || '', uid: LS.get('ig_user_id') || '', status: LS.get('ig_status') || 'pending' };
+      const ga = { token: LS.get('ga4_token') || '', prop: LS.get('ga4_property') || '', status: LS.get('ga4_status') || 'pending' };
+      const as = { token: LS.get('adsense_token') || '', acc: LS.get('adsense_account') || '', status: LS.get('adsense_status') || 'pending' };
+      const wd = { key: LS.get('windsor_key') || '', status: LS.get('windsor_status') || 'pending' };
+
+      const pill = (s, label) => `<span class="status-pill ${s==='connected'?'connected':s==='error'?'error':'pending'}" style="font-size:10px">${s==='connected'?'✓ ACTIVO':s==='error'?'ERROR':'NO CONFIG'}</span>`;
+
+      body.innerHTML = `
+        <div style="display:grid;gap:22px;">
+
+          <!-- Instagram -->
+          <div class="dash-card" style="border-color:rgba(249,115,22,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div>
+                <div class="section-kicker">INSTAGRAM GRAPH API</div>
+                <div style="font-size:17px;font-weight:900;color:#f97316;">📱 Instagram Business</div>
+                <div class="soft-note" style="margin-top:4px;">Publicar posts, leer métricas, analizar engagement en tiempo real.</div>
+              </div>
+              ${pill(ig.status)}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+              <div>
+                <label class="config-lbl">Access Token (long-lived)</label>
+                <input type="password" id="ig-token" class="config-inp" value="${ig.token}" placeholder="EAAxxxxxxxx..." style="padding:10px;">
+                <div class="soft-note" style="margin-top:5px;">Obtener en: <a href="https://developers.facebook.com/tools/explorer/" target="_blank" style="color:#f97316">Meta Graph API Explorer →</a></div>
+              </div>
+              <div>
+                <label class="config-lbl">Instagram User ID</label>
+                <input type="text" id="ig-uid" class="config-inp" value="${ig.uid}" placeholder="17841xxxxxxxx" style="padding:10px;">
+                <div class="soft-note" style="margin-top:5px;">Tu ID numérico de cuenta Business/Creator</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button class="btn-primary" style="background:#f97316;padding:10px 20px;" onclick="saveInstagram()">Guardar y Verificar</button>
+              <span id="ig-msg" style="font-size:13px;color:#888;"></span>
+            </div>
+            <div style="margin-top:14px;padding:12px;background:rgba(249,115,22,0.06);border-radius:10px;border:1px solid rgba(249,115,22,0.15);">
+              <div class="soft-note" style="font-size:11px;line-height:1.7;"><strong style="color:#f97316">Cómo obtener el Access Token:</strong><br>
+              1. Ir a <a href="https://developers.facebook.com/tools/explorer/" target="_blank" style="color:#f97316">developers.facebook.com/tools/explorer</a><br>
+              2. Seleccionar tu app → Generar token → Permisos: instagram_basic, instagram_content_publish, instagram_manage_insights, pages_read_engagement<br>
+              3. Clic "Generate Access Token" → Copiar aquí<br>
+              4. Para token permanente (60 días): extender en Graph API Explorer</div>
+            </div>
+          </div>
+
+          <!-- Google Analytics 4 -->
+          <div class="dash-card" style="border-color:rgba(78,156,245,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div>
+                <div class="section-kicker">GOOGLE ANALYTICS 4</div>
+                <div style="font-size:17px;font-weight:900;color:#4e9cf5;">📊 Analytics GA4</div>
+                <div class="soft-note" style="margin-top:4px;">Tráfico, sesiones, conversiones, fuentes, usuarios activos — datos reales de tu sitio.</div>
+              </div>
+              ${pill(ga.status)}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+              <div>
+                <label class="config-lbl">OAuth Access Token</label>
+                <input type="password" id="ga4-token" class="config-inp" value="${ga.token}" placeholder="ya29.xxx..." style="padding:10px;">
+                <div class="soft-note" style="margin-top:5px;">Obtener en: <a href="https://developers.google.com/oauthplayground/" target="_blank" style="color:#4e9cf5">OAuth Playground →</a> (scope: analytics.readonly)</div>
+              </div>
+              <div>
+                <label class="config-lbl">Property ID (GA4)</label>
+                <input type="text" id="ga4-prop" class="config-inp" value="${ga.prop}" placeholder="123456789" style="padding:10px;">
+                <div class="soft-note" style="margin-top:5px;">En GA4 → Admin → Property Settings → Property ID</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button class="btn-primary" style="background:#4e9cf5;padding:10px 20px;" onclick="saveGA4()">Guardar y Verificar</button>
+              <span id="ga4-msg" style="font-size:13px;color:#888;"></span>
+            </div>
+          </div>
+
+          <!-- Google AdSense -->
+          <div class="dash-card" style="border-color:rgba(78,245,176,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div>
+                <div class="section-kicker">GOOGLE ADSENSE</div>
+                <div style="font-size:17px;font-weight:900;color:#4ef5b0;">💰 AdSense Monetización</div>
+                <div class="soft-note" style="margin-top:4px;">Ingresos, RPM, CTR, impresiones — reportes de monetización en tiempo real.</div>
+              </div>
+              ${pill(as.status)}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+              <div>
+                <label class="config-lbl">OAuth Access Token</label>
+                <input type="password" id="as-token" class="config-inp" value="${as.token}" placeholder="ya29.xxx..." style="padding:10px;">
+                <div class="soft-note" style="margin-top:5px;"><a href="https://developers.google.com/oauthplayground/" target="_blank" style="color:#4ef5b0">OAuth Playground</a> → scope: adsense.readonly</div>
+              </div>
+              <div>
+                <label class="config-lbl">AdSense Account ID</label>
+                <input type="text" id="as-acc" class="config-inp" value="${as.acc}" placeholder="pub-xxxxxxxxxxxxxxxx" style="padding:10px;">
+                <div class="soft-note" style="margin-top:5px;">En AdSense → Cuenta → Configuración → ID de editor</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button class="btn-primary" style="background:#4ef5b0;color:#000;padding:10px 20px;" onclick="saveAdSense()">Guardar y Verificar</button>
+              <span id="as-msg" style="font-size:13px;color:#888;"></span>
+            </div>
+          </div>
+
+          <!-- Windsor.ai -->
+          <div class="dash-card" style="border-color:rgba(184,140,255,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div>
+                <div class="section-kicker">WINDSOR.AI — VIDEO MARKETING IA</div>
+                <div style="font-size:17px;font-weight:900;color:#b88cff;">🎬 Windsor.ai</div>
+                <div class="soft-note" style="margin-top:4px;">Videos personalizados con IA para Instagram, email y campañas. Conecta datos de clientes y genera contenido a escala.</div>
+              </div>
+              ${pill(wd.status)}
+            </div>
+            <div style="margin-bottom:14px;">
+              <label class="config-lbl">Windsor API Key</label>
+              <input type="password" id="wd-key" class="config-inp" value="${wd.key}" placeholder="wai_xxxxxxxx..." style="padding:10px;">
+              <div class="soft-note" style="margin-top:5px;">Obtener en: <a href="https://onboard.windsor.ai/app/instagram" target="_blank" style="color:#b88cff">onboard.windsor.ai →</a></div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button class="btn-primary" style="background:#b88cff;color:#000;padding:10px 20px;" onclick="saveWindsor()">Guardar Windsor</button>
+              <span id="wd-msg" style="font-size:13px;color:#888;"></span>
+            </div>
+            <div style="margin-top:14px;padding:12px;background:rgba(184,140,255,0.06);border-radius:10px;border:1px solid rgba(184,140,255,0.15);">
+              <div class="soft-note" style="font-size:11px;line-height:1.7;"><strong style="color:#b88cff">Windsor.ai permite:</strong><br>
+              • Crear videos personalizados 1:1 para cada cliente con su nombre y datos<br>
+              • Integrar con Instagram, email marketing, WhatsApp<br>
+              • Usar datos de CRM/e-commerce para personalizar contenido masivo<br>
+              • Los agentes pueden usar tu API key para planificar campañas Windsor</div>
+            </div>
+          </div>
+
+          <!-- Resumen -->
+          <div class="dash-card" style="background:rgba(249,115,22,0.05);border-color:rgba(249,115,22,0.2);">
+            <div class="section-kicker">ESTADO GLOBAL DE INTEGRACIONES</div>
+            <div id="integrations-summary" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"></div>
+          </div>
+
+        </div>`;
+
+      renderIntegrationsSummary();
+    }
+
+    function renderIntegrationsSummary() {
+      const el = document.getElementById('integrations-summary');
+      if (!el) return;
+      const i = getIntegrations();
+      const items = [
+        { label: 'Instagram', active: !!(i.instagram_access_token && i.instagram_user_id), color: '#f97316' },
+        { label: 'Analytics GA4', active: !!(i.ga4_access_token && i.ga4_property_id), color: '#4e9cf5' },
+        { label: 'AdSense', active: !!(i.adsense_access_token && i.adsense_account_id), color: '#4ef5b0' },
+        { label: 'Windsor.ai', active: !!i.windsor_api_key, color: '#b88cff' }
+      ];
+      el.innerHTML = items.map(it => `
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:${it.active ? it.color+'18' : 'rgba(255,255,255,0.03)'};border:1px solid ${it.active ? it.color+'44' : 'rgba(255,255,255,0.05)'};">
+          <div style="width:8px;height:8px;border-radius:50%;background:${it.active ? it.color : '#444'};${it.active ? 'box-shadow:0 0 8px '+it.color : ''}"></div>
+          <span style="font-size:12px;font-weight:700;color:${it.active ? it.color : '#666'}">${it.label}</span>
+          <span style="font-size:10px;color:${it.active ? it.color+'aa' : '#444'}">${it.active ? 'ACTIVO' : 'INACTIVO'}</span>
+        </div>`).join('');
+    }
+
+    window.saveInstagram = async function() {
+      const token = document.getElementById('ig-token').value.trim();
+      const uid = document.getElementById('ig-uid').value.trim();
+      const msg = document.getElementById('ig-msg');
+      if (!token || !uid) { msg.textContent = 'Completa ambos campos.'; msg.style.color = '#f54e4e'; return; }
+      msg.textContent = 'Verificando...'; msg.style.color = '#f5d44e';
+      try {
+        const r = await fetch('http://localhost:3001/api/test-instagram', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: token, user_id: uid })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          LS.set('ig_token', token); LS.set('ig_user_id', uid); LS.set('ig_status', 'connected');
+          msg.textContent = `✓ @${d.username} — ${d.followers?.toLocaleString()} seguidores`; msg.style.color = '#4ef5b0';
+          renderIntegrationsSummary(); updateStatusDock();
+        } else {
+          LS.set('ig_status', 'error'); msg.textContent = `Error: ${d.error}`; msg.style.color = '#f54e4e';
+        }
+      } catch (e) { msg.textContent = 'Error conectando al servidor.'; msg.style.color = '#f54e4e'; }
+    };
+
+    window.saveGA4 = async function() {
+      const token = document.getElementById('ga4-token').value.trim();
+      const prop = document.getElementById('ga4-prop').value.trim();
+      const msg = document.getElementById('ga4-msg');
+      if (!token || !prop) { msg.textContent = 'Completa ambos campos.'; msg.style.color = '#f54e4e'; return; }
+      msg.textContent = 'Verificando...'; msg.style.color = '#f5d44e';
+      try {
+        const r = await fetch('http://localhost:3001/api/test-ga4', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: token, property_id: prop })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          LS.set('ga4_token', token); LS.set('ga4_property', prop); LS.set('ga4_status', 'connected');
+          msg.textContent = `✓ Propiedad ${prop} conectada`; msg.style.color = '#4ef5b0';
+          renderIntegrationsSummary(); updateStatusDock();
+        } else {
+          LS.set('ga4_status', 'error'); msg.textContent = `Error: ${d.error}`; msg.style.color = '#f54e4e';
+        }
+      } catch (e) { msg.textContent = 'Error conectando al servidor.'; msg.style.color = '#f54e4e'; }
+    };
+
+    window.saveAdSense = function() {
+      const token = document.getElementById('as-token').value.trim();
+      const acc = document.getElementById('as-acc').value.trim();
+      const msg = document.getElementById('as-msg');
+      if (!token || !acc) { msg.textContent = 'Completa ambos campos.'; msg.style.color = '#f54e4e'; return; }
+      LS.set('adsense_token', token); LS.set('adsense_account', acc); LS.set('adsense_status', 'connected');
+      msg.textContent = '✓ AdSense guardado'; msg.style.color = '#4ef5b0';
+      renderIntegrationsSummary(); updateStatusDock();
+    };
+
+    window.saveWindsor = function() {
+      const key = document.getElementById('wd-key').value.trim();
+      const msg = document.getElementById('wd-msg');
+      if (!key) { msg.textContent = 'Ingresa tu API key.'; msg.style.color = '#f54e4e'; return; }
+      LS.set('windsor_key', key); LS.set('windsor_status', 'connected');
+      msg.textContent = '✓ Windsor.ai guardado'; msg.style.color = '#4ef5b0';
+      renderIntegrationsSummary(); updateStatusDock();
+    };
+
+    document.getElementById('btn-integrations').onclick = () => {
+      openPanel('panel-integrations');
+      renderIntegrations();
+    };
+
+    function updateStatusDock() {
+      const dock = document.getElementById('status-dock');
+      const apiStatusClass = apiConnected ? 'connected' : (apiError ? 'error' : 'pending');
+      const apiStatusText = apiConnected ? 'CONECTADO' : (apiError ? 'ERROR API' : 'SIN CONFIGURAR');
+      
+      dock.innerHTML = `
+        <div class="dock-card">
+          <div class="dock-kicker">SISTEMA TR0Y 2.0</div>
+          <div class="dock-headline">
+            <strong>Estado Neural</strong>
+            <span class="status-pill ${apiStatusClass}">${apiStatusText}</span>
+          </div>
+          ${apiError ? `<div class="soft-note" style="color:#f54e4e;font-size:10px;">${apiError}</div>` : ''}
+          <div class="dock-metrics">
+            <div class="dock-metric"><div class="k">APPS</div><div class="v">${getProjects().length}</div></div>
+            <div class="dock-metric"><div class="k">FILES</div><div class="v">${currentWorkspace.files.length}</div></div>
+            <div class="dock-metric"><div class="k">CPU</div><div class="v">02%</div></div>
+          </div>
+          <div class="mini-bar"><span style="width: ${apiConnected?100:10}%"></span></div>
+        </div>
+        <div class="dock-card">
+          <div class="dock-kicker">WORKSPACE</div>
+          <div class="dock-note">${currentWorkspace.name}</div>
+        </div>
+        <div class="dock-card" style="border-color:rgba(249,115,22,0.2);">
+          <div class="dock-kicker">INTEGRACIONES ACTIVAS</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+            ${[
+              { k: 'ig_token', l: '📱 Instagram', c: '#f97316' },
+              { k: 'ga4_token', l: '📊 GA4', c: '#4e9cf5' },
+              { k: 'adsense_token', l: '💰 AdSense', c: '#4ef5b0' },
+              { k: 'windsor_key', l: '🎬 Windsor', c: '#b88cff' }
+            ].map(item => {
+              const active = !!LS.get(item.k);
+              return `<span style="font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;background:${active ? item.c+'18' : 'rgba(255,255,255,0.03)'};color:${active ? item.c : '#555'};border:1px solid ${active ? item.c+'44' : 'rgba(255,255,255,0.04)'};">${item.l}</span>`;
+            }).join('')}
+          </div>
+          <button onclick="document.getElementById('btn-integrations').click()" style="margin-top:10px;width:100%;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.25);color:#f97316;border-radius:8px;padding:7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">⚡ Gestionar Integraciones</button>
+        </div>`;
+      
+      // Rail de asesores rápido — todos los agentes
+      const rail = document.getElementById('advisor-rail');
+      rail.innerHTML = ADVISORS.map(a => `
+        <div class="advisor-rail-card" style="cursor:pointer;" onclick="openChatById('${a.id}')">
+          <div class="advisor-rail-top">
+            <div class="advisor-mini-avatar" style="background:${a.hex};box-shadow:0 0 12px ${a.hex}55">${a.initials}</div>
+            <div style="flex:1;min-width:0;">
+              <div class="advisor-mini-name">${a.name}</div>
+              <div class="advisor-mini-role" style="color:${a.hex};font-size:10px;">● ONLINE</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.runAdvisorAction = function(action) {
+      const ci = document.getElementById('ci');
+      const actions = {
+        plan: "Genera un plan de acción de 3 pasos para monetizar este proyecto.",
+        audit: "Audita la arquitectura actual y busca puntos críticos de falla.",
+        tasks: "Divide el objetivo actual en 5 tareas técnicas accionables.",
+        context: `Analiza los archivos de mi workspace (${currentWorkspace.name}) y dime cómo mejorar la estructura.`
+      };
+      if (actions[action]) { ci.value = actions[action]; sendMsg(); }
+    };
+
+    // ── HISTORY ──
+    function renderHistory() {
+      const body = document.getElementById('hist-body');
+      let html = ''; let hasAny = false;
+      ADVISORS.forEach(a => {
+        const hist = getHistory(a.id);
+        if (hist.length === 0) return;
+        hasAny = true;
+        html += `<div class="hist-advisor">
+      <div class="hist-adv-header">
+        <div style="width:12px;height:12px;border-radius:50%;background:${a.hex};box-shadow:0 0 10px ${a.hex}"></div>
+        <div class="hist-adv-name" style="color:${a.hex}">${a.name}</div>
+        <div class="hist-adv-count">${hist.length} mensajes guardados</div>
+        <button class="add-task-btn" onclick="clearAdvisorHistory('${a.id}')">Eliminar</button>
+      </div>`;
+        hist.slice(-20).forEach(m => {
+          const isU = m.role === 'user';
+          html += `<div class="hist-msg">
+        <div class="hist-msg-role" style="color:${isU ? '#888' : a.hex}">${isU ? 'Troy' : a.name}</div>
+        <div class="hist-msg-text">${m.content}</div>
+      </div>`;
+        });
+        html += `</div>`;
+      });
+      if (!hasAny) html = '<div class="hist-empty">No hay conversaciones registradas en el sistema.</div>';
+      body.innerHTML = html;
+    }
+    window.clearAdvisorHistory = function (id) { if (!confirm('¿Borrar historial del asesor?')) return; LS.del('hist_' + id); renderHistory(); };
+
+    // ── PROJECTS ──
+    function renderProjects() {
+      const projects = getProjects();
+      const body = document.getElementById('proj-body');
+      let html = `
+  <div style="background:rgba(0,0,0,0.3);padding:20px;border-radius:16px;display:flex;gap:15px;align-items:center;border:1px solid rgba(255,255,255,0.05);">
+    <div style="color:#fff;font-size:14px;font-weight:900;">NUEVO PROYECTO:</div>
+    <input id="new-proj-name" class="config-inp" placeholder="Nombre (ej. Mi Dapp)" style="padding:10px;flex:1;">
+    <input id="new-proj-url" class="config-inp" placeholder="URL (opcional)" style="padding:10px;flex:1;">
+    <button class="btn-primary" style="padding:10px 24px;background:#f5a44e;" onclick="createNewProject()">+ CREAR</button>
+  </div>
+  <div class="projects-grid">`;
+
+      projects.forEach(p => {
+        const total = p.tasks.todo.length + p.tasks.doing.length + p.tasks.done.length;
+        const pct = total === 0 ? 0 : Math.round((p.tasks.done.length / total) * 100);
+        html += `<div class="project-card">
+      <div class="proj-header">
+        <div class="proj-dot" style="background:${p.color};color:${p.color}"></div>
+        <div style="flex:1">
+           <div style="display:flex;justify-content:space-between;align-items:center;">
+             <div class="proj-name">${p.name}</div>
+             <button onclick="deleteProject('${p.id}')" style="background:none;border:none;color:#555;cursor:pointer;font-size:16px;transition:0.2s;">🗑️</button>
+           </div>
+           <div class="proj-url">${p.url}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:15px;">
+        <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%;background:${p.color};box-shadow:0 0 10px ${p.color}"></div></div>
+        <div style="font-size:11px;color:#888;margin-top:8px;font-weight:bold;">COMPLETADO: ${pct}% (${p.tasks.done.length}/${total})</div>
+      </div>
+      <div class="kanban-cols">
+        ${['todo', 'doing', 'done'].map(col => `
+        <div class="kanban-col ${col}">
+          <div class="kanban-col-title">${col === 'todo' ? 'POR HACER' : col === 'doing' ? '🚀 PROCESANDO' : '✓ LISTO'}</div>
+          <div class="kanban-tasks" id="kt_${p.id}_${col}">
+            ${p.tasks[col].map((t, i) => `
+            <div class="k-task" draggable="true" ondragstart="dragStart(event,'${p.id}','${col}',${i})">
+              <span>${t}</span>
+              <span class="k-task-del" onclick="deleteTask('${p.id}','${col}',${i})">✕</span>
+            </div>`).join('')}
+          </div>
+          <div class="add-task-row">
+            <input class="add-task-inp" id="inp_${p.id}_${col}" placeholder="+ tarea..." onkeydown="if(event.key==='Enter')addTask('${p.id}','${col}')">
+            <button class="add-task-btn" onclick="addTask('${p.id}','${col}')">✓</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+      });
+      html += '</div>';
+      body.innerHTML = html;
+      setupDragTargets();
+    }
+    window.createNewProject = function () {
+      const name = document.getElementById('new-proj-name').value.trim();
+      const url = document.getElementById('new-proj-url').value.trim() || '';
+      if (!name) return;
+      const projects = getProjects();
+      projects.push({
+        id: 'p_' + Date.now(), name, url, color: '#' + Math.floor(Math.random() * 16777215).toString(16).padEnd(6, '0'),
+        tasks: { todo: [], doing: [], done: [] }
+      });
+      saveProjects(projects); renderProjects();
+    };
+    window.deleteProject = function (id) {
+      if (!confirm('¿Eliminar este proyecto por completo?')) return;
+      let projects = getProjects().filter(p => p.id !== id);
+      saveProjects(projects); renderProjects();
+    };
+
+    let dragData = null;
+    window.dragStart = function (e, projId, col, idx) { dragData = { projId, col, idx }; e.dataTransfer.effectAllowed = 'move'; };
+    function setupDragTargets() {
+      document.querySelectorAll('.kanban-tasks').forEach(el => {
+        el.addEventListener('dragover', e => { e.preventDefault(); el.style.background = 'rgba(255,255,255,0.05)'; });
+        el.addEventListener('dragleave', () => { el.style.background = ''; });
+        el.addEventListener('drop', e => {
+          e.preventDefault(); el.style.background = '';
+          if (!dragData) return;
+          const parts = el.id.split('_'); const toProj = parts[1], toCol = parts[2];
+          moveTask(dragData.projId, dragData.col, dragData.idx, toProj, toCol);
+          dragData = null;
+        });
+      });
+    }
+    window.addTask = function (pId, col) {
+      const inp = document.getElementById(`inp_${pId}_${col}`);
+      const text = inp.value.trim(); if (!text) return;
+      const p = getProjects(); const obj = p.find(x => x.id === pId); if (!obj) return;
+      obj.tasks[col].push(text); saveProjects(p); renderProjects();
+    };
+    window.deleteTask = function (pId, col, idx) {
+      const p = getProjects(); const obj = p.find(x => x.id === pId); if (!obj) return;
+      obj.tasks[col].splice(idx, 1); saveProjects(p); renderProjects();
+    };
+    function moveTask(fromP, fromC, idx, toP, toC) {
+      const p = getProjects(); const fp = p.find(x => x.id === fromP); const tp = p.find(x => x.id === toP);
+      if (!fp || !tp) return;
+      const task = fp.tasks[fromC].splice(idx, 1)[0];
+      tp.tasks[toC].push(task); saveProjects(p); renderProjects();
+    }
+
+    // ── NOTES ──
+    function renderNotes() {
+      const notes = getNotes();
+      const body = document.getElementById('notes-body');
+      body.innerHTML = `<div class="notes-layout">
+    <div class="notes-list">
+      <div class="notes-list-header">
+        <div class="notes-list-title">REGISTROS (${notes.length})</div>
+        <button class="new-note-btn" onclick="newNote()">+ NUEVO</button>
+      </div>
+      <div>
+        ${notes.length === 0 ? '<div style="color:#555;font-size:12px;padding:20px 0;text-align:center;">Vacio</div>' : ''}
+        ${notes.map(n => {
+        const tag = NOTE_TAGS.find(t => t.id === n.tag) || NOTE_TAGS[4];
+        return `<div class="note-item${n.id === activeNoteId ? ' active' : ''}" onclick="openNote('${n.id}')">
+            <div class="note-item-title">${n.title || 'Sin título'}</div>
+            <div class="note-item-date">${n.updated || ''}</div>
+            <span class="note-item-tag" style="background:${tag.color}22;color:${tag.color}">${tag.label}</span>
+          </div>`;
+      }).join('')}
+      </div>
+    </div>
+    <div class="note-editor">
+      ${activeNoteId ? renderNoteEditor(notes.find(n => n.id === activeNoteId)) : '<div class="note-empty">Selecciona o crea un registro.</div>'}
+    </div>
+  </div>`;
+    }
+    function renderNoteEditor(note) {
+      if (!note) return '<div class="note-empty">404</div>';
+      return `<input class="note-title-inp" id="note-title" value="${note.title || ''}" placeholder="Título del requerimiento...">
+    <div class="note-tag-row">
+      <div class="note-tag-label">CLASIFICACIÓN:</div>
+      <select class="note-tag-sel" id="note-tag">
+        ${NOTE_TAGS.map(t => `<option value="${t.id}"${note.tag === t.id ? ' selected' : ''}>${t.label}</option>`).join('')}
+      </select>
+    </div>
+    <textarea class="note-body-inp" id="note-body" placeholder="Descripción, ideas de monetización, smart contracts...">${note.body || ''}</textarea>
+    <div class="note-actions">
+      <button class="note-del-btn" onclick="deleteNote('${note.id}')">🗑️ Eliminar</button>
+      <button class="note-save-btn" onclick="saveNote('${note.id}')">💾 Guardar Cambios</button>
+    </div>`;
+    }
+    window.newNote = function () {
+      const notes = getNotes(); const n = { id: 'n' + Date.now(), title: 'Nuevo requerimiento', body: '', tag: 'idea', updated: ts() };
+      notes.unshift(n); saveNotes(notes); activeNoteId = n.id; renderNotes();
+    };
+    window.openNote = function (id) { activeNoteId = id; renderNotes(); };
+    window.saveNote = function (id) {
+      const notes = getNotes(); const i = notes.findIndex(n => n.id === id); if (i < 0) return;
+      notes[i].title = document.getElementById('note-title').value || 'Sin título';
+      notes[i].body = document.getElementById('note-body').value;
+      notes[i].tag = document.getElementById('note-tag').value;
+      notes[i].updated = ts(); saveNotes(notes); renderNotes();
+    };
+    window.deleteNote = function (id) {
+      if (!confirm('¿Destruir esta nota?')) return;
+      saveNotes(getNotes().filter(n => n.id !== id)); activeNoteId = null; renderNotes();
+    };
+
+    // ══════════════════════════════════════════════════════
+    // THREE.JS SETUP & HOLOGRAMS
+    // ══════════════════════════════════════════════════════
+    const canvas = document.getElementById('c3d');
+    let W = window.innerWidth, H = window.innerHeight;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(W, H); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x06060d); scene.fog = new THREE.Fog(0x06060d, 12, 40);
+    const camera = new THREE.PerspectiveCamera(70, W / H, 0.05, 60); camera.position.set(0, 1.75, 8);
+    window.addEventListener('resize', () => { W = window.innerWidth; H = window.innerHeight; renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); });
+
+    scene.add(new THREE.AmbientLight(0x0a0a15, 6));
+    const sun = new THREE.DirectionalLight(0x5566aa, 1); sun.position.set(5, 10, 5); sun.castShadow = true; scene.add(sun);
+
+    const M = (c, r = 0.7, m = 0.2) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+
+    // Room Architecture
+    const flr = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), M(0x080812, 0.85, 0.1)); flr.rotation.x = -Math.PI / 2; flr.receiveShadow = true; scene.add(flr);
+    scene.add(new THREE.GridHelper(30, 30, 0x141428, 0x141428));
+    function W3(w, h, d, x, y, z, c = 0x0b0b1c) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c, 1)); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); }
+    W3(30, 6, 0.5, 0, 3, -15); W3(30, 6, 0.5, 0, 3, 15); W3(0.5, 6, 30, -15, 3, 0); W3(0.5, 6, 30, 15, 3, 0); W3(30, 0.3, 30, 0, 6.15, 0);
+
+    // Hologram Builder
+    function buildHologram(a) {
+      const g = new THREE.Group();
+
+      // High Tech Pedestal
+      const baseOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.15, 32), M(0x050505, 0.5, 0.8));
+      baseOuter.position.set(0, 0.075, 0);
+      g.add(baseOuter);
+
+      const baseInner = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 0.2, 32), M(0x111115, 0.3, 0.9));
+      baseInner.position.set(0, 0.1, 0);
+      g.add(baseInner);
+
+      // Dynamic Data Rings
+      const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.005, 8, 100), new THREE.MeshBasicMaterial({ color: a.hexN, transparent: true, opacity: 0.4 }));
+      orbitRing.position.set(0, 1.2, 0);
+      g.add(orbitRing);
+
+      const orbitRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.005, 8, 100), new THREE.MeshBasicMaterial({ color: a.hexN, transparent: true, opacity: 0.4 }));
+      orbitRing2.position.set(0, 1.2, 0);
+      orbitRing2.rotation.x = Math.PI / 2;
+      g.add(orbitRing2);
+
+      const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.015, 16, 64), new THREE.MeshBasicMaterial({ color: a.hexN, transparent: true, opacity: 0.8 }));
+      glowRing.position.set(0, 0.22, 0);
+      glowRing.rotation.x = Math.PI / 2;
+      g.add(glowRing);
+
+      // Hologram Core Entity
+      const coreG = new THREE.IcosahedronGeometry(0.35, 1);
+      const coreM = new THREE.MeshStandardMaterial({
+        color: a.hexN, emissive: a.hexN, emissiveIntensity: 0.9,
+        transparent: true, opacity: 0.6, wireframe: true
+      });
+      const core = new THREE.Mesh(coreG, coreM);
+      core.position.set(0, 1.2, 0);
+      g.add(core);
+
+      // Solid Data Core
+      const iCoreG = new THREE.OctahedronGeometry(0.18, 1);
+      const iCoreM = new THREE.MeshStandardMaterial({
+        color: 0xffffff, emissive: a.hexN, emissiveIntensity: 1.2
+      });
+      const innerCore = new THREE.Mesh(iCoreG, iCoreM);
+      innerCore.position.set(0, 1.2, 0);
+      g.add(innerCore);
+
+      // Data Particles
+      for (let i = 0; i < 25; i++) {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), new THREE.MeshBasicMaterial({ color: a.hexN }));
+        const r = 0.5 + Math.random() * 0.4;
+        const ang = Math.random() * Math.PI * 2;
+        const y = 0.3 + Math.random() * 1.8;
+        p.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
+        p.userData = { ang, r, y, speed: (Math.random() - 0.5) * 0.08 };
+        g.add(p);
+      }
+
+      // Name tag hologram
+      const textCanvas = document.createElement('canvas'); textCanvas.width = 256; textCanvas.height = 64;
+      const ctx = textCanvas.getContext('2d');
+      ctx.fillStyle = 'transparent'; ctx.fillRect(0, 0, 256, 64);
+      ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = a.hex;
+      ctx.fillText(a.name, 128, 45);
+      const textTexture = new THREE.CanvasTexture(textCanvas);
+      const textPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: textTexture, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+      textPlane.position.set(0, 2.3, 0);
+      g.add(textPlane);
+
+      // Emissive floor light
+      const pl = new THREE.PointLight(a.hexN, 1.5, 6);
+      pl.position.set(0, 1.0, 0);
+      g.add(pl);
+      g.userData = { light: pl, originalIntensity: 1.5, jumpY: 0 };
+
+      g.position.set(a.pos.x, 0, a.pos.z);
+      scene.add(g);
+
+      return { group: g, core, innerCore, particles: g.children.slice(7, 32), rings: [orbitRing, orbitRing2, glowRing], textPlane };
+    }
+
+    const projectLabels = [];
+    window.render3DProjectLabels = function() {
+      projectLabels.forEach(l => { scene.remove(l.mesh); scene.remove(l.light); });
+      projectLabels.length = 0;
+      const projects = getProjects();
+      projects.forEach((p, i) => {
+        const ang = (i / projects.length) * Math.PI * 2 + Math.PI/4;
+        const rad = 12; // Círculo exterior para no obstruir a los asesores
+        const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+        
+        const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'rgba(6, 6, 13, 0.85)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(0, 0, 512, 128, 30); else ctx.rect(0, 0, 512, 128);
+        ctx.fill();
+        ctx.strokeStyle = p.color; ctx.lineWidth = 6; ctx.stroke();
+        
+        const total = p.tasks.todo.length + p.tasks.doing.length + p.tasks.done.length;
+        const pct = total === 0 ? 0 : Math.round((p.tasks.done.length / total) * 100);
+
+        ctx.font = '900 48px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+        ctx.fillText(p.name.toUpperCase(), 256, 65);
+        ctx.font = '900 24px Inter, sans-serif'; ctx.fillStyle = p.color;
+        ctx.fillText(`SYNC: ${pct}% COMPLETED`, 256, 105);
+        
+        const tex = new THREE.CanvasTexture(canvas);
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 0.87), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+        mesh.position.set(x, 0.7, z);
+        scene.add(mesh);
+        
+        const light = new THREE.PointLight(new THREE.Color(p.color), 0.8, 5);
+        light.position.set(x, 0.2, z);
+        scene.add(light);
+        projectLabels.push({ mesh, light });
+      });
+    };
+
+    const advisorGroups = [];
+    ADVISORS.forEach(a => {
+      const hologram = buildHologram(a);
+      advisorGroups.push({
+        group: hologram.group,
+        core: hologram.core,
+        innerCore: hologram.innerCore,
+        particles: hologram.particles,
+        rings: hologram.rings,
+        textPlane: hologram.textPlane,
+        advisor: a
+      });
+    });
+
+    const mmC = document.getElementById('minimap'); const mmX = mmC.getContext('2d');
+
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    // Player Logic & Input
+    const player = { x: 0, z: 8, angle: Math.PI, height: 1.75, cameraMode: 'fps' };
+    const keys = {};
+    let activeAdvisor = null, chatOpen = false, chatHistory = [], isLoading = false;
+
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      keys[e.code] = true; keys[e.key.toLowerCase()] = true;
+      if (e.key.toLowerCase() === 'c') toggleCamera();
+      if ((e.key === 'e' || e.key === 'E') && !chatOpen && !panelOpen) tryInteract();
+      if (e.key === 'Escape') { closeChat(); document.querySelectorAll('.overlay-panel').forEach(p => p.style.display = 'none'); panelOpen = false; }
+      if ('wasdWASD'.includes(e.key) || e.key.startsWith('Arrow')) e.preventDefault();
+    });
+    document.addEventListener('keyup', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      keys[e.code] = false; keys[e.key.toLowerCase()] = false;
+    });
+
+    document.getElementById('ccl').onclick = closeChat;
+    function closeChat() { chatOpen = false; activeAdvisor = null; document.getElementById('chat').style.display = 'none'; }
+    
+    function toggleCamera() {
+      const modes = ['fps', 'thirdPerson', 'topDown'];
+      let idx = modes.indexOf(player.cameraMode);
+      player.cameraMode = modes[(idx + 1) % modes.length];
+    }
+
+    function tryInteract() { if (chatOpen || panelOpen) return; const n = getNear(); if (n && n.dist < 3.5) openChat(n.advisor); }
+    function getNear() {
+      let best = null, bd = 999;
+      advisorGroups.forEach(ag => {
+        const dx = player.x - ag.advisor.pos.x, dz = player.z - ag.advisor.pos.z;
+        const d = Math.sqrt(dx * dx + dz * dz);
+        if (d < bd) { bd = d; best = { advisor: ag.advisor, dist: d }; }
+      });
+      return best;
+    }
+
+    // ── CLAUDE API CHAT ──
+    function openChat(a) {
+      activeAdvisor = a; chatOpen = true;
+      
+      // Find advisor group for gesture
+      const ag = advisorGroups.find(g => g.advisor.id === a.id);
+      if(ag) ag.group.userData.jumpY = 0.5; // Trigger jump animation
+
+      document.getElementById('chat').style.display = 'flex';
+      document.getElementById('cname').textContent = a.name; document.getElementById('cname').style.color = a.hex;
+      document.getElementById('crole').textContent = a.role; document.getElementById('crole').style.color = a.hex;
+      const av = document.getElementById('cav'); av.textContent = a.initials; av.style.background = a.hex; av.style.boxShadow = `0 0 20px ${a.hex}66`;
+      document.getElementById('ci').style.borderColor = a.hex + '66';
+      document.getElementById('sb').style.borderColor = a.hex; document.getElementById('sb').style.color = a.hex; document.getElementById('sb').style.background = `${a.hex}22`;
+      document.getElementById('chat-context-line').textContent = currentWorkspace.name !== "Ninguno" ? `Contexto activo: Carpeta ${currentWorkspace.name} (${currentWorkspace.files.length} archivos)` : "Sin contexto de archivos.";
+      
+      const savedModel = LS.get('selected_model');
+      if(savedModel) document.getElementById('chat-model-select').value = savedModel;
+
+      document.getElementById('msgs').innerHTML = '';
+      document.getElementById('chips').innerHTML = a.topics.map(t => `<span class="chip" onclick="sendChip(this)">${t}</span>`).join('');
+
+      chatHistory = getHistory(a.id);
+      if (chatHistory.length > 0) {
+        chatHistory.slice(-10).forEach(m => {
+          addMsgEl(m.role === 'user' ? 'u' : 'a', m.content, m.role === 'user' ? '' : a.name, a.hex, false);
+        });
+      } else {
+        addMsgEl('a', a.intro, a.name, a.hex, false);
+        chatHistory = [{ role: 'assistant', content: a.intro, time: ts() }];
+        saveHistory(a.id, [{ role: 'assistant', content: a.intro, time: ts() }]);
+      }
+    }
+    window.sendChip = function (el) { document.getElementById('ci').value = el.textContent; sendMsg(); };
+    function addMsgEl(type, text, speaker, color, save = true) {
+      const m = document.getElementById('msgs');
+      const d = document.createElement('div'); d.className = 'msg ' + type;
+      if (type === 'a' && speaker) {
+        d.innerHTML = `<span class="spk" style="color:${color}">${speaker}:</span>${text}`;
+        d.style.borderColor = color;
+      } else d.textContent = text;
+      m.appendChild(d); m.scrollTop = m.scrollHeight; return d;
+    }
+    function extractFirstUrlOrDomain(text) {
+      const t = String(text || '');
+      const full = t.match(/https?:\/\/[^\s)]+/i);
+      if (full) return full[0];
+      const domain = t.match(/\b([a-z0-9-]+\.)+[a-z]{2,}(\/[^\s)]*)?/i);
+      return domain ? domain[0] : null;
+    }
+    async function buildWebContextForDirectModels(text) {
+      const parts = [];
+      try {
+        const sr = await fetch('http://localhost:3001/api/web-search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: text })
+        });
+        if (sr.ok) {
+          const sd = await sr.json();
+          if (sd?.content) parts.push(`[WEB_SEARCH]\n${sd.content}`);
+        }
+      } catch (_) {}
+      const maybeUrl = extractFirstUrlOrDomain(text);
+      if (maybeUrl) {
+        try {
+          const fr = await fetch('http://localhost:3001/api/web-fetch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: maybeUrl })
+          });
+          if (fr.ok) {
+            const fd = await fr.json();
+            if (fd?.content) parts.push(`[WEB_FETCH ${fd.url}]\n${fd.content}`);
+          }
+        } catch (_) {}
+      }
+      return parts.join('\n\n');
+    }
+    // ── FUNCIÓN PARA ABRIR CHAT POR ID (usada desde rail y botones) ──
+    window.openChatById = function(id) {
+      const a = ADVISORS.find(x => x.id === id);
+      if (a) openChat(a);
+    };
+
+    async function sendMsg() {
+      if (!activeAdvisor || isLoading) return;
+      const inp = document.getElementById('ci');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const model = document.getElementById('chat-model-select').value;
+      const isClaudeServer = model.startsWith('claude');
+
+      // Para modelos Claude usamos el servidor local (con herramientas web)
+      if (isClaudeServer) {
+        const apiKey = getApiKey('anthropic');
+        if (!apiKey) {
+          addMsgEl('a', 'Falta la API Key de Anthropic. Configúrala en ⚙️ API Config.', 'Sistema', '#f54e4e', false);
+          return;
+        }
+
+        inp.value = '';
+        addMsgEl('u', text, '', '', false);
+        const userMsg = { role: 'user', content: text, time: ts() };
+        chatHistory.push(userMsg);
+
+        const ld = addMsgEl('ld', `${activeAdvisor.name} procesando con IA...`, '', '', false);
+        isLoading = true;
+
+        const ag = advisorGroups.find(g => g.advisor.id === activeAdvisor.id);
+        if (ag) ag.group.userData.jumpY = 0.5;
+
+        try {
+          // Workspace files con contenido de texto
+          const workspaceFiles = currentWorkspace.files.slice(0, 30).map(f => ({
+            name: f.name, size: f.size, content: f._textContent || ''
+          }));
+
+          const msgs = chatHistory
+            .filter(m => m.role === 'user' || m.role === 'assistant')
+            .map(m => ({ role: m.role, content: m.content }));
+
+          const res = await fetch('http://localhost:3001/api/agent-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ advisorId: activeAdvisor.id, messages: msgs, workspaceFiles, apiKey, integrations: getIntegrations() })
+          });
+
+          if (!res.ok) throw new Error(`Servidor respondió ${res.status}. ¿Está corriendo troy_agent_server.js?`);
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '', fullText = '', msgEl = null;
+          const toolEls = [];
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop();
+
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              try {
+                const evt = JSON.parse(line.slice(6));
+
+                if (evt.type === 'text') {
+                  fullText += evt.text;
+                  if (!msgEl) {
+                    ld.remove();
+                    msgEl = addMsgEl('a', fullText, activeAdvisor.name, activeAdvisor.hex, false);
+                  } else {
+                    // Actualizar contenido preservando el tag del speaker
+                    const spk = msgEl.querySelector('.spk');
+                    msgEl.innerHTML = '';
+                    if (spk) msgEl.appendChild(spk);
+                    msgEl.appendChild(document.createTextNode(fullText));
+                  }
+                  document.getElementById('msgs').scrollTop = 9999;
+
+                } else if (evt.type === 'tool_start') {
+                  const toolEl = document.createElement('div');
+                  toolEl.className = 'msg ld';
+                  const icon = evt.name === 'web_search' ? '🔍' : '🌐';
+                  const label = (evt.input?.query || evt.input?.url || '').slice(0, 70);
+                  toolEl.textContent = `${icon} ${evt.name === 'web_search' ? 'Buscando' : 'Leyendo'}: ${label}${label.length >= 70 ? '…' : ''}`;
+                  document.getElementById('msgs').appendChild(toolEl);
+                  document.getElementById('msgs').scrollTop = 9999;
+                  toolEls.push(toolEl);
+
+                } else if (evt.type === 'tool_done') {
+                  const last = toolEls.filter(el => !el.dataset.done).pop();
+                  if (last) { last.dataset.done = '1'; last.style.color = '#4ef5b0'; last.textContent = '✓ ' + last.textContent.slice(2); }
+
+                } else if (evt.type === 'done') {
+                  if (!msgEl && fullText) { ld.remove(); msgEl = addMsgEl('a', fullText, activeAdvisor.name, activeAdvisor.hex, false); }
+
+                } else if (evt.type === 'error') {
+                  if (!msgEl) ld.remove();
+                  addMsgEl('a', `⚠ ${evt.message}`, 'Sistema', '#f54e4e', false);
+                }
+              } catch (_) {}
+            }
+          }
+
+          if (fullText) {
+            const aiMsg = { role: 'assistant', content: fullText, time: ts() };
+            chatHistory.push(aiMsg);
+            saveHistory(activeAdvisor.id, [userMsg, aiMsg]);
+          }
+
+        } catch (e) {
+          try { ld.remove(); } catch (_) {}
+          let errMsg = e.message || 'Error desconocido';
+          if (errMsg.includes('fetch') || errMsg.includes('Failed') || errMsg.includes('NetworkError')) {
+            errMsg = '⚠ Servidor offline. Abre una terminal y ejecuta: node troy_agent_server.js';
+          }
+          addMsgEl('a', errMsg, 'Sistema', '#f54e4e', false);
+        }
+
+        isLoading = false;
+        return;
+      }
+
+      // ── Fallback multi-provider (Gemini, Groq, Ollama local, OpenAI, DeepSeek) ──
+      let provider = 'anthropic';
+      if (model.includes('gemini')) provider = 'gemini';
+      else if (model.startsWith('ollama:')) provider = 'ollama';
+      else if (model.startsWith('nvidia/')) provider = 'nvidia';
+      else if (model.includes('deepseek')) provider = 'deepseek';
+      else if (model.includes('gpt')) provider = 'openai';
+      else if (model.includes('llama')) provider = 'groq';
+
+      const apiKey =
+        provider === 'openai' ? (LS.get('api_key_openai') || '') :
+        provider === 'deepseek' ? (LS.get('api_key_deepseek') || '') :
+        provider === 'nvidia' ? (LS.get('api_key_nvidia') || '') :
+        provider === 'ollama' ? 'ollama' :
+        getApiKey(provider);
+
+      if (!apiKey && provider !== 'ollama') {
+        addMsgEl('a', `Falta la clave API para ${provider.toUpperCase()}. Configúrala en ⚙️.`, 'Sistema', '#f54e4e', false);
+        return;
+      }
+
+      inp.value = '';
+      addMsgEl('u', text, '', '', false);
+      const userMsg = { role: 'user', content: text, time: ts() };
+      chatHistory.push(userMsg);
+      const ld = addMsgEl('ld', `Conectando con ${model}...`, '', '', false);
+      isLoading = true;
+
+      try {
+        const workspaceCtx = currentWorkspace.files.length > 0
+          ? `\nWorkspace: ${currentWorkspace.name} (${currentWorkspace.files.length} archivos)`
+          : '';
+        const webCtx = await buildWebContextForDirectModels(text);
+        const systemPrompt = activeAdvisor.system + workspaceCtx + (webCtx ? `\n\nContexto web en tiempo real:\n${webCtx}` : '');
+        const proxyBase = LS.get('api_proxy_url');
+        let r, reply;
+
+        if (provider === 'gemini') {
+          const contents = chatHistory.filter(m => m.role).map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }]
+          }));
+          if (contents.length > 0 && contents[0].role === 'user') contents[0].parts[0].text = systemPrompt + '\n\n' + contents[0].parts[0].text;
+          const url = proxyBase ? proxyBase.replace(/\/$/, '') + `/models/${model}:generateContent?key=${apiKey}` : `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent?key=${apiKey}`;
+          r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }) });
+          const data = await r.json();
+          reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        } else if (provider === 'ollama') {
+          const selectedModel = model.startsWith('ollama:') ? model.slice('ollama:'.length) : 'llama3.2:latest';
+          r = await fetch('http://localhost:11434/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: selectedModel, messages: [{ role: 'system', content: systemPrompt }, ...chatHistory.filter(m => m.role).map(m => ({ role: m.role, content: m.content }))], stream: false })
+          });
+          const data = await r.json();
+          if (data.error) throw new Error(data.error);
+          reply = data.message?.content;
+        } else if (provider === 'groq' || provider === 'openai' || provider === 'deepseek' || provider === 'nvidia') {
+          const selectedModel = model.startsWith('ollama:') ? model.slice('ollama:'.length) : model;
+          const baseUrl =
+            provider === 'groq' ? (proxyBase || 'https://api.groq.com/openai/v1') :
+            provider === 'openai' ? (proxyBase || 'https://api.openai.com/v1') :
+            provider === 'deepseek' ? (proxyBase || 'https://api.deepseek.com/v1') :
+            (proxyBase || 'https://integrate.api.nvidia.com/v1');
+          const url = baseUrl.replace(/\/$/, '') + '/chat/completions';
+          const headers = { 'Content-Type': 'application/json' };
+          if (provider !== 'ollama') headers['Authorization'] = `Bearer ${apiKey}`;
+          r = await fetch(url, {
+            method: 'POST', headers,
+            body: JSON.stringify({ model: selectedModel, messages: [{ role: 'system', content: systemPrompt }, ...chatHistory.filter(m => m.role).map(m => ({ role: m.role, content: m.content }))] })
+          });
+          const data = await r.json();
+          reply = data.choices?.[0]?.message?.content;
+        }
+
+        ld.remove();
+        addMsgEl('a', reply || '[Sin respuesta]', activeAdvisor.name, activeAdvisor.hex, false);
+        const aiMsg = { role: 'assistant', content: reply || '', time: ts() };
+        chatHistory.push(aiMsg);
+        saveHistory(activeAdvisor.id, [userMsg, aiMsg]);
+      } catch (e) {
+        ld.remove();
+        addMsgEl('a', `Error: ${e.message}`, 'Sistema', '#f54e4e', false);
+      }
+      isLoading = false;
+    }
+    document.getElementById('sb').onclick = sendMsg;
+    document.getElementById('ci').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+
+    // ── RENDER LOOP ──
+    let lt = 0;
+    function animate(t = 0) {
+      requestAnimationFrame(animate); const dt = Math.min((t - lt) / 1000, 0.05); lt = t; const ts2 = t * 0.001;
+      const anyPanel = document.querySelector('.overlay-panel[style*="flex"]');
+
+      if (!chatOpen && !anyPanel) {
+        const sp = 6.0, tp = 2.8;
+        if (keys['a'] || keys['ArrowLeft']) player.angle += tp * dt;
+        if (keys['d'] || keys['ArrowRight']) player.angle -= tp * dt;
+        let mz = 0; 
+        if (keys['w'] || keys['ArrowUp']) mz = sp * dt;
+        if (keys['s'] || keys['ArrowDown']) mz = -sp * dt;
+        const nx = player.x + Math.sin(player.angle) * mz, nz = player.z + Math.cos(player.angle) * mz;
+        if (Math.abs(nx) < 14) player.x = nx; if (Math.abs(nz) < 14) player.z = nz;
+      }
+
+      // Dynamic Camera Positioning
+      let targetCamPos = new THREE.Vector3();
+      let targetLookAt = new THREE.Vector3();
+
+      if (player.cameraMode === 'fps') {
+        targetCamPos.set(player.x, player.height, player.z);
+        targetLookAt.set(player.x + Math.sin(player.angle), player.height, player.z + Math.cos(player.angle));
+      } else if (player.cameraMode === 'thirdPerson') {
+        targetCamPos.set(player.x - Math.sin(player.angle) * 4, player.height + 1.5, player.z - Math.cos(player.angle) * 4);
+        targetLookAt.set(player.x + Math.sin(player.angle) * 2, player.height, player.z + Math.cos(player.angle) * 2);
+      } else if (player.cameraMode === 'topDown') {
+        targetCamPos.set(player.x, 15, player.z + 0.1);
+        targetLookAt.set(player.x, 0, player.z);
+      }
+
+      camera.position.lerp(targetCamPos, 0.1);
+      const currentLookAt = new THREE.Vector3();
+      camera.getWorldDirection(currentLookAt);
+      camera.lookAt(targetLookAt);
+
+      advisorGroups.forEach((ag, i) => {
+        // Constant Graphic Expressions & Gestures
+        const isTalking = (activeAdvisor && activeAdvisor.id === ag.advisor.id && isLoading);
+        const distToPlayer = Math.sqrt((player.x - ag.advisor.pos.x)**2 + (player.z - ag.advisor.pos.z)**2);
+        const isNear = distToPlayer < 3.5;
+        
+        const speedMult = isTalking ? 5.0 : (isNear ? 2.0 : 1.0);
+        const glowMult = isTalking ? 2.5 : (isNear ? 1.5 : 1.0);
+
+        ag.core.rotation.y += 0.015 * speedMult;
+        ag.core.rotation.x += 0.008 * speedMult;
+        ag.innerCore.rotation.y -= 0.025;
+        
+        // Handle Jump Gesture
+        if (ag.group.userData.jumpY > 0) ag.group.userData.jumpY *= 0.9;
+
+        // Floating/Levitation Gesture
+        const floatY = 1.2 + Math.sin(ts2 * 1.5 + i) * 0.12 + ag.group.userData.jumpY;
+        ag.innerCore.position.y = floatY;
+        ag.core.position.y = floatY;
+        ag.rings.forEach((r, ri) => { 
+          r.rotation.z += 0.01 * (ri+1) * speedMult; 
+          r.rotation.y += isTalking ? 0.05 : 0;
+          r.position.y = floatY; 
+        });
+
+        // Pulse Light & Core Scale
+        ag.group.userData.light.intensity = (ag.group.userData.originalIntensity * glowMult) + Math.sin(ts2 * 4) * 0.2;
+        const scale = isNear ? 1.2 : 1.0;
+        ag.core.scale.lerp(new THREE.Vector3(scale, scale, scale), 0.1);
+
+        // Particles "Data Flow"
+        ag.particles.forEach((p, pi) => {
+          p.userData.ang += p.userData.speed;
+          p.position.x = Math.cos(p.userData.ang) * p.userData.r;
+          p.position.z = Math.sin(p.userData.ang) * p.userData.r;
+          p.position.y = p.userData.y + Math.sin(ts2 + pi) * 0.15;
+        });
+
+        // Make text tag always face user
+        const dx = player.x - ag.advisor.pos.x, dz = player.z - ag.advisor.pos.z;
+        ag.textPlane.rotation.y = Math.atan2(dx, dz);
+      });
+
+      // Update Project Labels to face player with floating effect
+      projectLabels.forEach((l, i) => {
+        const dx = player.x - l.mesh.position.x, dz = player.z - l.mesh.position.z;
+        l.mesh.rotation.y = Math.atan2(dx, dz);
+        l.mesh.position.y = 0.7 + Math.sin(ts2 * 2 + i) * 0.1;
+        l.light.intensity = 0.6 + Math.sin(ts2 * 3 + i) * 0.3;
+      });
+
+      const near = getNear(); const ph = document.getElementById('ph');
+      if (!chatOpen && !anyPanel && near && near.dist < 3.5) {
+        ph.style.display = 'block';
+        ph.textContent = `[ E ] Consultar Sistema AI ${near.advisor.name.split(' ')[0]}`;
+        ph.style.color = near.advisor.hex; ph.style.borderColor = near.advisor.hex; ph.style.background = near.advisor.hex + '1A';
+      } else {
+        ph.style.display = 'none';
+      }
+
+      // Draw Minimap
+      mmX.fillStyle = '#0c0c16'; mmX.fillRect(0, 0, 140, 140);
+      const ms = 140 / 30;
+      ADVISORS.forEach(a => {
+        const mx = (a.pos.x + 15) * ms, mz = (a.pos.z + 15) * ms;
+        mmX.fillStyle = a.hex; mmX.beginPath(); mmX.arc(mx, mz, 5, 0, Math.PI * 2); mmX.fill();
+        mmX.fillStyle = '#fff'; mmX.font = 'bold 8px sans-serif'; mmX.fillText(a.initials.substring(0, 2), mx - 6, mz - 6);
+      });
+      const px = (player.x + 15) * ms, pz = (player.z + 15) * ms;
+      mmX.fillStyle = '#fff'; mmX.beginPath(); mmX.arc(px, pz, 4, 0, Math.PI * 2); mmX.fill();
+      mmX.strokeStyle = '#fff'; mmX.lineWidth = 2; mmX.beginPath(); mmX.moveTo(px, pz); mmX.lineTo(px + Math.sin(player.angle) * 14, pz + Math.cos(player.angle) * 14); mmX.stroke();
+
+      renderer.render(scene, camera);
+    }
+    
+    // Init
+    updateStatusDock();
+    render3DProjectLabels();
+    if (currentWorkspace.files.length) renderWorkspace();
+    animate();
+
+    function teleportToCenter() {
+      const flash = document.getElementById('teleport-flash');
+      flash.style.opacity = '1';
+      setTimeout(() => {
+        player.x = 0; player.z = 0;
+        player.angle = Math.PI;
+        flash.style.opacity = '0';
+      }, 150);
+    }
+
+    // Touch Controls
+    const gc2 = document.getElementById('gc'); let tx = 0, ty = 0;
+    gc2.addEventListener('touchstart', e => { if (chatOpen || panelOpen) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; e.preventDefault(); }, { passive: false });
+    gc2.addEventListener('touchmove', e => { if (chatOpen || panelOpen) return; const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty; tx = e.touches[0].clientX; ty = e.touches[0].clientY; player.angle += dx * 0.008; const mz = -dy * 0.06; const nx = player.x + Math.sin(player.angle) * mz, nz = player.z + Math.cos(player.angle) * mz; if (Math.abs(nx) < 14) player.x = nx; if (Math.abs(nz) < 14) player.z = nz; e.preventDefault(); }, { passive: false });
+    gc2.addEventListener('touchend', e => { if (!chatOpen && !panelOpen) { const n = getNear(); if (n && n.dist < 3.5) openChat(n.advisor); } }, { passive: false });
+    document.getElementById('c3d').addEventListener('click', (e) => { 
+      if (chatOpen || panelOpen) return; 
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(projectLabels.map(l => l.mesh));
+      if (intersects.length > 0) { teleportToCenter(); return; }
+      const n = getNear(); 
+      if (n && n.dist < 3.5) openChat(n.advisor); 
+    });
+  </script>
+</body>
+
+</html>

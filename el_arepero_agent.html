@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Arepero — Growth Agent</title>
+  <style>
+    :root {
+      --orange: #f97316;
+      --orange-dark: #c2410c;
+      --gold: #fbbf24;
+      --red: #dc2626;
+      --bg: #0f0a05;
+      --bg2: #1a1108;
+      --bg3: #241a0e;
+      --border: rgba(249,115,22,0.18);
+      --text: #f5e6d3;
+      --text-muted: #a8896c;
+      --green: #22c55e;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    #header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 16px;
+    }
+    #logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #logo .icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--orange), var(--red));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 16px rgba(249,115,22,0.4);
+    }
+    #logo .name { font-size: 17px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
+    #logo .sub  { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+
+    #status-pill {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 14px; border-radius: 20px;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.25);
+      font-size: 12px; font-weight: 600; color: var(--green);
+      cursor: pointer; transition: all 0.2s;
+      white-space: nowrap;
+    }
+    #status-pill.error { background: rgba(220,38,38,0.12); border-color: rgba(220,38,38,0.3); color: #f87171; }
+    #status-pill.pending { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.25); color: var(--gold); }
+    #status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    #status-pill.connected .dot { animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ── QUICK ACTIONS ── */
+    #quick-actions {
+      display: flex; gap: 8px; padding: 12px 24px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto; flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    #quick-actions::-webkit-scrollbar { display: none; }
+    .qa-btn {
+      white-space: nowrap;
+      font-size: 12px; font-weight: 600;
+      padding: 8px 16px; border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--text-muted);
+      cursor: pointer; transition: all 0.2s;
+      font-family: inherit;
+    }
+    .qa-btn:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: rgba(249,115,22,0.08);
+    }
+
+    /* ── CHAT AREA ── */
+    #chat-area {
+      flex: 1; overflow-y: auto; padding: 24px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    #chat-area::-webkit-scrollbar { width: 6px; }
+    #chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .msg {
+      display: flex; gap: 12px; max-width: 860px; width: 100%;
+    }
+    .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+    .msg.assistant { align-self: flex-start; }
+
+    .avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .msg.user .avatar { background: rgba(249,115,22,0.15); border: 1px solid rgba(249,115,22,0.3); }
+    .msg.assistant .avatar {
+      background: linear-gradient(135deg, var(--orange), var(--red));
+      box-shadow: 0 2px 10px rgba(249,115,22,0.3);
+    }
+
+    .bubble {
+      padding: 14px 18px;
+      border-radius: 16px;
+      line-height: 1.65;
+      font-size: 14.5px;
+      max-width: 100%;
+    }
+    .msg.user .bubble {
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.2);
+      border-top-right-radius: 4px;
+      color: var(--text);
+    }
+    .msg.assistant .bubble {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--text);
+    }
+
+    /* Markdown inside bubbles */
+    .bubble strong { color: var(--gold); font-weight: 700; }
+    .bubble em { color: var(--orange); font-style: normal; font-weight: 600; }
+    .bubble code {
+      background: rgba(0,0,0,0.4); padding: 1px 6px; border-radius: 4px;
+      font-family: 'Cascadia Code', Consolas, monospace; font-size: 13px;
+      color: #86efac;
+    }
+    .bubble pre {
+      background: rgba(0,0,0,0.45); border: 1px solid var(--border);
+      padding: 14px 16px; border-radius: 10px; overflow-x: auto;
+      margin: 10px 0; font-size: 13px; line-height: 1.5;
+    }
+    .bubble pre code { background: none; padding: 0; color: #e5e7eb; }
+    .bubble ul, .bubble ol { padding-left: 20px; margin: 8px 0; }
+    .bubble li { margin: 4px 0; }
+    .bubble h1,.bubble h2,.bubble h3 { color: var(--gold); margin: 12px 0 6px; }
+    .bubble h1 { font-size: 17px; }
+    .bubble h2 { font-size: 15px; }
+    .bubble h3 { font-size: 14px; }
+    .bubble hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+    .bubble p { margin: 6px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--orange); padding-left: 12px;
+      color: var(--text-muted); margin: 8px 0;
+    }
+
+    /* Tool indicators */
+    .tool-indicator {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 10px;
+      background: rgba(251,191,36,0.07);
+      border: 1px solid rgba(251,191,36,0.18);
+      font-size: 12px; color: var(--gold);
+      margin: 4px 0;
+      align-self: flex-start;
+      max-width: 480px;
+    }
+    .tool-indicator.done { color: var(--green); background: rgba(34,197,94,0.07); border-color: rgba(34,197,94,0.18); }
+    .tool-indicator .spin {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--gold); border-top-color: transparent;
+      animation: spin 0.8s linear infinite; flex-shrink: 0;
+    }
+    .tool-indicator.done .spin { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Typing cursor */
+    .cursor { display: inline-block; width: 2px; height: 1em; background: var(--orange); animation: blink 1s step-end infinite; vertical-align: text-bottom; margin-left: 2px; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* Welcome */
+    #welcome {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      text-align: center; padding: 40px;
+    }
+    #welcome .big-icon { font-size: 64px; line-height: 1; }
+    #welcome h1 { font-size: 26px; font-weight: 900; color: var(--gold); }
+    #welcome p { color: var(--text-muted); font-size: 15px; max-width: 500px; line-height: 1.6; }
+    .welcome-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; width: 100%; max-width: 700px; margin-top: 8px;
+    }
+    .welcome-card {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+      cursor: pointer; transition: all 0.2s; text-align: left;
+    }
+    .welcome-card:hover { border-color: var(--orange); background: rgba(249,115,22,0.07); transform: translateY(-2px); }
+    .welcome-card .card-icon { font-size: 22px; margin-bottom: 8px; }
+    .welcome-card .card-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .welcome-card .card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+    /* ── INPUT AREA ── */
+    #input-area {
+      padding: 16px 24px 20px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    #input-row {
+      display: flex; gap: 10px; align-items: flex-end;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 8px 8px 16px;
+      transition: border-color 0.2s;
+    }
+    #input-row:focus-within { border-color: rgba(249,115,22,0.5); }
+    #user-input {
+      flex: 1; background: none; border: none; outline: none;
+      color: var(--text); font-size: 14.5px; font-family: inherit;
+      resize: none; min-height: 24px; max-height: 160px;
+      line-height: 1.5; padding: 4px 0;
+    }
+    #user-input::placeholder { color: var(--text-muted); }
+    #send-btn {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      border: none; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; transition: all 0.2s;
+      box-shadow: 0 2px 10px rgba(249,115,22,0.35);
+    }
+    #send-btn:hover { transform: scale(1.06); box-shadow: 0 4px 16px rgba(249,115,22,0.5); }
+    #send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    #input-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: center; }
+
+    /* ── API MODAL ── */
+    #api-modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 20px;
+    }
+    #api-modal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      width: 100%; max-width: 480px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    }
+    #api-modal h2 { font-size: 22px; color: var(--gold); margin-bottom: 6px; }
+    #api-modal p { color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+    .input-label { font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .api-input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 16px;
+    }
+    .api-input:focus { border-color: var(--orange); }
+    .api-input::placeholder { color: var(--text-muted); }
+    #save-key-btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      border: none; border-radius: 12px;
+      color: #fff; font-size: 15px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.2s;
+    }
+    #save-key-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    #key-error { font-size: 13px; color: #f87171; margin-top: 10px; display: none; }
+    #key-link { font-size: 12px; color: var(--text-muted); margin-top: 12px; text-align: center; }
+    #key-link a { color: var(--orange); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- ── API KEY MODAL ── -->
+<div id="api-modal-overlay">
+  <div id="api-modal">
+    <div style="font-size:40px;margin-bottom:12px">🫓</div>
+    <h2>El Arepero Growth Agent</h2>
+    <p>Ingresa tu API Key de Anthropic para activar el agente. Se guarda solo en tu navegador, nunca se envía a ningún servidor externo.</p>
+    <label class="input-label" for="provider-select">Proveedor</label>
+    <select class="api-input" id="provider-select" style="font-family:inherit">
+      <option value="anthropic">Anthropic (Claude + herramientas web)</option>
+      <option value="ollama">Ollama Local (Llama, sin API paga)</option>
+      <option value="nvidia">NVIDIA NIM (API gratuita)</option>
+    </select>
+    <label class="input-label" for="api-key-input">Anthropic API Key</label>
+    <input class="api-input" id="api-key-input" type="password" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false">
+    <button id="save-key-btn">Conectar Agente →</button>
+    <div id="key-error"></div>
+    <div id="key-link"><a href="https://console.anthropic.com/settings/keys" target="_blank">Obtener API Key →</a></div>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<div id="header">
+  <div id="logo">
+    <div class="icon">🫓</div>
+    <div>
+      <div class="name">El Arepero</div>
+      <div class="sub">Growth Agent · Opus 4.6</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <div id="status-pill" class="pending" onclick="showApiModal()">
+      <div class="dot"></div>
+      <span id="status-text">Configurando...</span>
+    </div>
+    <button onclick="clearHistory()" style="background:none;border:1px solid var(--border);color:var(--text-muted);padding:6px 12px;border-radius:10px;cursor:pointer;font-size:12px;font-family:inherit;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--orange)';this.style.color='var(--orange)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">Nueva sesión</button>
+    <button onclick="showApiModal()" style="background:none;border:1px solid var(--border);color:var(--text-muted);padding:6px 12px;border-radius:10px;cursor:pointer;font-size:12px;font-family:inherit;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--orange)';this.style.color='var(--orange)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">⚙ API Key</button>
+  </div>
+</div>
+
+<!-- ── QUICK ACTIONS ── -->
+<div id="quick-actions">
+  <button class="qa-btn" onclick="quickAction('Audita el sitio elarepero.com ahora mismo y dame un informe completo: qué hay, qué falta, qué mejorar para SEO y conversión.')">🔍 Auditar web</button>
+  <button class="qa-btn" onclick="quickAction('Produce 7 captions de Instagram listos para publicar esta semana — uno por día. Con hashtags, hook en primera línea y CTA claro.')">📱 7 posts Instagram</button>
+  <button class="qa-btn" onclick="quickAction('Analiza los competidores de arepas y comida venezolana en Punta Cana y Uvero Alto. Dime sus gaps y cómo superarlos.')">🕵️ Competidores</button>
+  <button class="qa-btn" onclick="quickAction('Dame la descripción optimizada de 750 caracteres para Google Business Profile de El Arepero. Lista para copiar y pegar.')">🗺 Google Business</button>
+  <button class="qa-btn" onclick="quickAction('Genera 5 respuestas modelo a reseñas positivas y 3 respuestas a reseñas negativas para El Arepero. Tono cálido y profesional.')">⭐ Respuestas reseñas</button>
+  <button class="qa-btn" onclick="quickAction('Dame 20 keywords locales de SEO para El Arepero en Punta Cana y Uvero Alto, ordenadas por volumen e intención de búsqueda.')">🔑 Keywords SEO</button>
+  <button class="qa-btn" onclick="quickAction('Crea una oferta especial con copy listo para publicar hoy en Instagram y Google Posts. Que genere urgencia y conversión.')">🎯 Crear oferta hoy</button>
+  <button class="qa-btn" onclick="quickAction('Escribe el texto optimizado de la bio de Instagram para @areperopuntocom. 150 caracteres máximo, con CTA y keywords.')">✍ Bio Instagram</button>
+</div>
+
+<!-- ── MAIN AREA ── -->
+<div id="chat-area">
+  <div id="welcome">
+    <div class="big-icon">🫓</div>
+    <h1>El Arepero Growth Agent</h1>
+    <p>Tu motor de crecimiento para dominar Google Maps, Instagram y las ventas en Uvero Alto, Punta Cana. Powered by Claude Opus 4.6.</p>
+    <div class="welcome-cards">
+      <div class="welcome-card" onclick="quickAction('Audita el sitio elarepero.com y dame un plan de acción para hoy.')">
+        <div class="card-icon">🌐</div>
+        <div class="card-title">Auditar sitio web</div>
+        <div class="card-desc">Análisis SEO, contenido y conversión de elarepero.com</div>
+      </div>
+      <div class="welcome-card" onclick="quickAction('Produce 7 posts de Instagram listos para copiar y pegar esta semana.')">
+        <div class="card-icon">📲</div>
+        <div class="card-title">Contenido Instagram</div>
+        <div class="card-desc">Captions, hashtags y CTAs listos para publicar</div>
+      </div>
+      <div class="welcome-card" onclick="quickAction('Dame la estrategia de Google Maps y reseñas para esta semana.')">
+        <div class="card-icon">⭐</div>
+        <div class="card-title">Reseñas y reputación</div>
+        <div class="card-desc">Respuestas modelo y estrategia de review velocity</div>
+      </div>
+      <div class="welcome-card" onclick="quickAction('Crea un plan de ventas y ofertas para aumentar el ticket promedio esta semana.')">
+        <div class="card-icon">💰</div>
+        <div class="card-title">Crecer ventas</div>
+        <div class="card-desc">Bundles, combos y ofertas de alto impacto</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── INPUT ── -->
+<div id="input-area">
+  <div id="input-row">
+    <textarea id="user-input" placeholder="Pregunta algo o pide una tarea... (Enter para enviar)" rows="1"></textarea>
+    <button id="send-btn" onclick="sendMessage()">↑</button>
+  </div>
+  <div id="input-hint">Enter para enviar · Shift+Enter para nueva línea · Con herramientas web activas</div>
+</div>
+
+<script>
+  // ── STATE ──
+  const SERVER = 'http://localhost:3002';
+  const OLLAMA_BASE = 'http://localhost:11434/v1';
+  let messages = [];
+  let busy = false;
+
+  // ── API KEY ──
+  function getProvider() { return localStorage.getItem('el_arepero_provider') || 'anthropic'; }
+  function setProvider(v) { localStorage.setItem('el_arepero_provider', v); }
+  function getApiKey() { return localStorage.getItem('el_arepero_api_key') || ''; }
+  function setApiKey(k) { localStorage.setItem('el_arepero_api_key', k); }
+
+  function showApiModal() {
+    const m = document.getElementById('api-modal-overlay');
+    m.style.display = 'flex';
+    const provider = getProvider();
+    const providerEl = document.getElementById('provider-select');
+    if (providerEl) providerEl.value = provider;
+    document.getElementById('api-key-input').value = getApiKey();
+    toggleApiInputByProvider(provider);
+  }
+  function hideApiModal() {
+    document.getElementById('api-modal-overlay').style.display = 'none';
+  }
+  function toggleApiInputByProvider(provider) {
+    const input = document.getElementById('api-key-input');
+    const label = document.querySelector('label[for="api-key-input"]');
+    const link = document.getElementById('key-link');
+    const btn = document.getElementById('save-key-btn');
+    if (provider === 'ollama') {
+      label.textContent = 'Modelo local (Ollama)';
+      input.placeholder = 'No requiere API key';
+      input.disabled = true;
+      input.value = '';
+      btn.textContent = 'Activar Modo Local →';
+      link.innerHTML = '<a href="https://ollama.com/" target="_blank">Instalar/Opciones de Ollama →</a>';
+    } else if (provider === 'nvidia') {
+      label.textContent = 'NVIDIA API Key';
+      input.placeholder = 'nvapi-...';
+      input.disabled = false;
+      btn.textContent = 'Conectar NVIDIA →';
+      link.innerHTML = '<a href="https://build.nvidia.com/" target="_blank">Obtener API key NVIDIA →</a>';
+    } else {
+      label.textContent = 'Anthropic API Key';
+      input.placeholder = 'sk-ant-api03-...';
+      input.disabled = false;
+      btn.textContent = 'Conectar Agente →';
+      link.innerHTML = '<a href="https://console.anthropic.com/settings/keys" target="_blank">Obtener API Key →</a>';
+    }
+  }
+
+  document.getElementById('provider-select').addEventListener('change', (e) => {
+    const provider = e.target.value;
+    setProvider(provider);
+    toggleApiInputByProvider(provider);
+  });
+
+  document.getElementById('save-key-btn').addEventListener('click', async () => {
+    const provider = getProvider();
+    const key = document.getElementById('api-key-input').value.trim();
+    const errEl = document.getElementById('key-error');
+    const btn = document.getElementById('save-key-btn');
+
+    if (provider === 'ollama') {
+      btn.textContent = 'Verificando...';
+      btn.disabled = true;
+      errEl.style.display = 'none';
+      try {
+        const r = await fetch(OLLAMA_BASE + '/models', { method: 'GET' });
+        if (!r.ok) throw new Error('Ollama no responde');
+        updateStatus('connected', 'Agente local activo');
+        hideApiModal();
+      } catch (e) {
+        errEl.textContent = 'Ollama offline. Ejecuta: ollama serve';
+        errEl.style.display = 'block';
+      }
+      btn.textContent = 'Activar Modo Local →';
+      btn.disabled = false;
+      return;
+    }
+
+    if (provider === 'nvidia') {
+      if (!key.startsWith('nvapi-')) {
+        errEl.textContent = 'La API Key de NVIDIA suele empezar con "nvapi-"';
+        errEl.style.display = 'block';
+        return;
+      }
+      setApiKey(key);
+      updateStatus('connected', 'NVIDIA activo');
+      hideApiModal();
+      btn.textContent = 'Conectar NVIDIA →';
+      btn.disabled = false;
+      return;
+    }
+
+    if (!key.startsWith('sk-ant-')) {
+      errEl.textContent = 'La API Key debe empezar con "sk-ant-"';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.textContent = 'Verificando...';
+    btn.disabled = true;
+    errEl.style.display = 'none';
+
+    try {
+      const res = await fetch(SERVER + '/api/test-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: key })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        setApiKey(key);
+        updateStatus('connected', 'Agente activo');
+        hideApiModal();
+      } else {
+        errEl.textContent = 'API Key inválida: ' + (data.error || 'Error desconocido');
+        errEl.style.display = 'block';
+      }
+    } catch (e) {
+      errEl.textContent = '¿Está corriendo el servidor? Ejecuta: node el_arepero_server.js';
+      errEl.style.display = 'block';
+    }
+
+    btn.textContent = 'Conectar Agente →';
+    btn.disabled = false;
+  });
+
+  document.getElementById('api-key-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('save-key-btn').click();
+  });
+
+  // ── STATUS ──
+  function updateStatus(state, text) {
+    const pill = document.getElementById('status-pill');
+    const st = document.getElementById('status-text');
+    pill.className = state;
+    st.textContent = text;
+  }
+
+  async function checkServerAndKey() {
+    const provider = getProvider();
+    if (provider === 'ollama') {
+      try {
+        const r = await fetch(OLLAMA_BASE + '/models', { method: 'GET' });
+        if (!r.ok) throw new Error('offline');
+        updateStatus('connected', 'Agente local activo');
+        hideApiModal();
+      } catch {
+        updateStatus('pending', 'Configurar Ollama');
+        showApiModal();
+      }
+      return;
+    }
+    if (provider === 'nvidia') {
+      const key = getApiKey();
+      if (!key) {
+        updateStatus('pending', 'Configurar NVIDIA');
+        showApiModal();
+      } else {
+        updateStatus('connected', 'NVIDIA activo');
+        hideApiModal();
+      }
+      return;
+    }
+
+    const key = getApiKey();
+    if (!key) {
+      updateStatus('pending', 'Configurar API Key');
+      showApiModal();
+      return;
+    }
+    try {
+      const res = await fetch(SERVER + '/api/test-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: key })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        updateStatus('connected', 'Agente activo');
+        hideApiModal();
+      } else {
+        updateStatus('error', 'Key inválida');
+        showApiModal();
+      }
+    } catch {
+      updateStatus('error', 'Servidor offline');
+      document.getElementById('key-error').textContent = 'Inicia el servidor: node el_arepero_server.js';
+      document.getElementById('key-error').style.display = 'block';
+      showApiModal();
+    }
+  }
+
+  // ── CHAT ──
+  function clearHistory() {
+    messages = [];
+    const area = document.getElementById('chat-area');
+    area.innerHTML = '';
+    area.appendChild(document.getElementById('welcome') || createWelcome());
+    // recreate welcome
+    area.innerHTML = `
+      <div id="welcome" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:40px;">
+        <div style="font-size:64px">🫓</div>
+        <h1 style="font-size:26px;font-weight:900;color:var(--gold)">El Arepero Growth Agent</h1>
+        <p style="color:var(--text-muted);font-size:15px;max-width:500px;line-height:1.6">Nueva sesión iniciada. ¿En qué trabajamos hoy?</p>
+      </div>`;
+  }
+
+  function addMessage(role, html) {
+    const welcome = document.getElementById('welcome');
+    if (welcome) welcome.remove();
+
+    const area = document.getElementById('chat-area');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = `
+      <div class="avatar">${role === 'user' ? '👤' : '🫓'}</div>
+      <div class="bubble">${html}</div>`;
+    area.appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return div.querySelector('.bubble');
+  }
+
+  function addToolIndicator(name, label) {
+    const welcome = document.getElementById('welcome');
+    if (welcome) welcome.remove();
+    const area = document.getElementById('chat-area');
+    const div = document.createElement('div');
+    div.className = 'tool-indicator';
+    div.innerHTML = `<div class="spin"></div><span>${name === 'web_search' ? '🔍 Buscando' : '🌐 Leyendo'}: <strong>${escHtml(label.slice(0, 80))}${label.length > 80 ? '…' : ''}</strong></span>`;
+    area.appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return div;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function detectUrlFromText(text) {
+    const t = String(text || '');
+    const full = t.match(/https?:\/\/[^\s)]+/i);
+    if (full) return full[0];
+    const domain = t.match(/\b([a-z0-9-]+\.)+[a-z]{2,}(\/[^\s)]*)?/i);
+    if (domain) return domain[0];
+    return null;
+  }
+
+  // Minimal markdown renderer
+  function renderMarkdown(text) {
+    return text
+      // Code blocks
+      .replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) =>
+        `<pre><code>${escHtml(code.trim())}</code></pre>`)
+      // Inline code
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      // Bold
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      // Italic
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      // Headers
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+      // HR
+      .replace(/^---$/gm, '<hr>')
+      // Unordered lists
+      .replace(/^\s*[-*] (.+)$/gm, '<li>$1</li>')
+      .replace(/(<li>[\s\S]*?<\/li>)(?=\s*<li>|$)/g, (m) => `<ul>${m}</ul>`)
+      // Numbered lists
+      .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+      // Blockquote
+      .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+      // Line breaks
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/\n/g, '<br>');
+  }
+
+  async function sendMessage(text) {
+    if (busy) return;
+    const inp = document.getElementById('user-input');
+    const userText = text || inp.value.trim();
+    if (!userText) return;
+
+    const provider = getProvider();
+    const key = getApiKey();
+    if (provider === 'anthropic' && !key) { showApiModal(); return; }
+
+    inp.value = '';
+    inp.style.height = '';
+    busy = true;
+    document.getElementById('send-btn').disabled = true;
+
+    // Add user message
+    messages.push({ role: 'user', content: userText });
+    addMessage('user', escHtml(userText).replace(/\n/g, '<br>'));
+
+    // Prepare assistant bubble
+    const bubble = addMessage('assistant', '<span class="cursor"></span>');
+    let assistantText = '';
+    const toolEls = [];
+
+    try {
+      let res;
+      if (provider === 'ollama') {
+        const payloadMsgs = messages.map(m => ({ role: m.role, content: m.content }));
+        const targetUrl = detectUrlFromText(userText);
+        if (targetUrl) {
+          try {
+            const wf = await fetch(SERVER + '/api/web-fetch', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: targetUrl })
+            });
+            if (wf.ok) {
+              const data = await wf.json();
+              if (data?.content) {
+                payloadMsgs.push({
+                  role: 'system',
+                  content: `CONTEXTO WEB OBTENIDO AUTOMATICAMENTE para auditoria:\n${data.content}`
+                });
+              }
+            }
+          } catch (_) {}
+        }
+        try {
+          const ws = await fetch(SERVER + '/api/web-search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: userText })
+          });
+          if (ws.ok) {
+            const sdata = await ws.json();
+            if (sdata?.content) {
+              payloadMsgs.push({
+                role: 'system',
+                content: `RESULTADOS WEB EN TIEMPO REAL:\n${sdata.content}`
+              });
+            }
+          }
+        } catch (_) {}
+        res = await fetch('http://localhost:11434/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'llama3.2:latest', messages: payloadMsgs, stream: false })
+        });
+      } else if (provider === 'nvidia') {
+        const payloadMsgs = messages.map(m => ({ role: m.role, content: m.content }));
+        res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+          body: JSON.stringify({ model: 'meta/llama-3.1-70b-instruct', messages: payloadMsgs, stream: false })
+        });
+      } else {
+        res = await fetch(SERVER + '/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages, apiKey: key })
+        });
+      }
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      if (provider === 'ollama') {
+        const data = await res.json();
+        assistantText = data.message?.content || '';
+        if (!assistantText && data.error) throw new Error(data.error);
+        bubble.innerHTML = renderMarkdown(assistantText || '[Sin respuesta]');
+      } else if (provider === 'nvidia') {
+        const data = await res.json();
+        assistantText = data.choices?.[0]?.message?.content || '';
+        if (!assistantText && data.error) throw new Error(data.error?.message || data.error);
+        bubble.innerHTML = renderMarkdown(assistantText || '[Sin respuesta]');
+      } else {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+
+          const lines = buf.split('\n');
+          buf = lines.pop();
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            try {
+              const evt = JSON.parse(line.slice(6));
+
+              if (evt.type === 'text') {
+                assistantText += evt.text;
+                bubble.innerHTML = renderMarkdown(assistantText) + '<span class="cursor"></span>';
+                bubble.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+              } else if (evt.type === 'tool_start') {
+                const el = addToolIndicator(evt.name, evt.input.url || evt.input.query || '');
+                toolEls.push(el);
+
+              } else if (evt.type === 'tool_done') {
+                const last = [...toolEls].reverse().find(el => !el.classList.contains('done'));
+                if (last) last.classList.add('done');
+
+              } else if (evt.type === 'done') {
+                bubble.innerHTML = renderMarkdown(assistantText);
+
+              } else if (evt.type === 'error') {
+                bubble.innerHTML = `<span style="color:#f87171">⚠ ${escHtml(evt.message)}</span>`;
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      // Finalize
+      bubble.innerHTML = renderMarkdown(assistantText) || bubble.innerHTML;
+      if (assistantText) {
+        messages.push({ role: 'assistant', content: assistantText });
+      }
+
+    } catch (e) {
+      bubble.innerHTML = `<span style="color:#f87171">⚠ ${escHtml(e.message)}.<br>Verifica que el servidor esté corriendo: <code>node el_arepero_server.js</code></span>`;
+    }
+
+    busy = false;
+    document.getElementById('send-btn').disabled = false;
+    inp.focus();
+  }
+
+  function quickAction(text) {
+    document.getElementById('user-input').value = text;
+    sendMessage(text);
+  }
+
+  // ── INPUT AUTO-RESIZE ──
+  const inp = document.getElementById('user-input');
+  inp.addEventListener('input', () => {
+    inp.style.height = '';
+    inp.style.height = Math.min(inp.scrollHeight, 160) + 'px';
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // ── INIT ──
+  checkServerAndKey();
+</script>
+</body>
+</html>

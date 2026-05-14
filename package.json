@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "start": "node troy_agent_server.js",
+    "start:arepero": "node el_arepero_server.js",
+    "test": "node --test test/smoke.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.88.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.0"
+  }
+}
